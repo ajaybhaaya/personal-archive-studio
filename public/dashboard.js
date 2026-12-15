@@ -23,11 +23,6 @@
     { id: 'customization', label: 'Customization', icon: 'palette' }
   ];
 
-  var INVOICES = [
-    { id: 'INV-2026-12', date: 'Dec 01, 2026', plan: 'Personal Archive Membership', amount: '$0.00', status: 'Active' },
-    { id: 'INV-2026-11', date: 'Nov 01, 2026', plan: 'Personal Archive Membership', amount: '$0.00', status: 'Paid' }
-  ];
-
   function getIcon(name) {
     var map = {
       user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
@@ -334,26 +329,12 @@
     }
 
     if (activeTab === 'billing') {
-      var rows = INVOICES.map(function (inv) {
-        return '<tr><td>' + escapeHtml(inv.id) + '</td><td>' + escapeHtml(inv.date) + '</td><td>' + escapeHtml(inv.plan) + '</td><td>' + escapeHtml(inv.amount) + '</td><td>' + escapeHtml(inv.status) + '</td><td><button type="button" class="dash-btn is-outline" data-dl-inv="' + escapeHtml(inv.id) + '">Download</button></td></tr>';
-      }).join('');
       contentEl.innerHTML = [
         '<div class="dash-card">',
-        '  <h3 class="dash-card-title">Active Subscription Plan</h3>',
-        '  <p class="dash-card-sub">Personal Archive Studio · ' + (isAdmin ? 'Owner Plan' : 'Reader Plan') + ' · Renews Monthly</p>',
-        '  <div class="dash-meta-grid">',
-        '    <div class="dash-meta-item"><div class="dash-meta-label">Current Plan</div><div class="dash-meta-val">' + (isAdmin ? 'Studio Owner' : 'Archive Reader') + '</div></div>',
-        '    <div class="dash-meta-item"><div class="dash-meta-label">Renewal Status</div><div class="dash-meta-val">Active · Auto-renewing</div></div>',
-        '  </div>',
-        '</div>',
-        '<div class="dash-card">',
-        '  <h3 class="dash-card-title">Payment &amp; Invoice History</h3>',
-        '  <table class="dash-table"><thead><tr><th>Invoice</th><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody>' + rows + '</tbody></table>',
+        '  <h3 class="dash-card-title">Billing</h3>',
+        '  <p class="dash-card-sub">No billing on this account</p>',
         '</div>'
       ].join('');
-      contentEl.querySelectorAll('[data-dl-inv]').forEach(function (btn) {
-        btn.addEventListener('click', function () { downloadInvoice(btn.getAttribute('data-dl-inv')); });
-      });
       return;
     }
 
@@ -564,17 +545,6 @@
       e.target.reset();
       await syncDashboardData();
     }
-  }
-
-  function downloadInvoice(invId) {
-    var inv = INVOICES.find(function (i) { return i.id === invId; }) || INVOICES[0];
-    var text = 'PERSONAL ARCHIVE STUDIO\nInvoice: ' + inv.id + '\nDate: ' + inv.date + '\nPlan: ' + inv.plan + '\nAmount: ' + inv.amount + '\nStatus: ' + inv.status + '\n';
-    var blob = new Blob([text], { type: 'text/plain' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = inv.id + '.txt';
-    a.click();
-    URL.revokeObjectURL(a.href);
   }
 
   async function applyThemePreference(theme, persist) {
