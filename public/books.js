@@ -974,43 +974,77 @@
       return;
     }
 
+    function renderSingleBlock(block) {
+      if (/^Central idea:/i.test(block)) {
+        const text = block.replace(/^Central idea:\s*/i, '');
+        return `<div class="d-mask"><div class="detail-central-idea"><span class="detail-block-kicker">CENTRAL IDEA</span><p>${escapeHtml(text)}</p></div></div>`;
+      }
+      if (/^Lesson:/i.test(block)) {
+        const text = block.replace(/^Lesson:\s*/i, '');
+        return `<div class="d-mask"><div class="detail-lesson"><span class="detail-block-kicker">LESSON</span><p>${escapeHtml(text)}</p></div></div>`;
+      }
+      if (/^Reflection:/i.test(block)) {
+        const lines = block.split(/\r?\n/).slice(1).map((l) => l.replace(/^-\s*/, '').trim()).filter(Boolean);
+        const items = lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('');
+        return `<div class="d-mask"><div class="detail-reflection"><span class="detail-block-kicker">REFLECTION</span><ul>${items}</ul></div></div>`;
+      }
+      if (/^PRACTICE\s+[—-]/i.test(block)) {
+        const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const heading = lines[0];
+        const rest = lines.slice(1).map((l) => `<p>${escapeHtml(l)}</p>`).join('');
+        return `<div class="d-mask"><div class="detail-practice"><span class="detail-block-kicker">${escapeHtml(heading)}</span>${rest}</div></div>`;
+      }
+      if (/^KEY TAKEAWAY:/i.test(block)) {
+        const text = block.replace(/^KEY TAKEAWAY:\s*/i, '');
+        return `<div class="d-mask"><div class="detail-takeaway"><span class="detail-block-kicker">KEY TAKEAWAY</span><p>${escapeHtml(text)}</p></div></div>`;
+      }
+      return `<div class="d-mask"><p>${escapeHtml(block)}</p></div>`;
+    }
+
     function renderBodyBlocks(rawText) {
       const blocks = String(rawText || '')
         .split(/\n\s*\n/)
         .map((b) => b.trim())
         .filter(Boolean);
 
-      return blocks
-        .map((block) => {
-          if (/^Central idea:/i.test(block)) {
-            const text = block.replace(/^Central idea:\s*/i, '');
-            return `<div class="d-mask"><div class="detail-central-idea"><span class="detail-block-kicker">CENTRAL IDEA</span><p>${escapeHtml(text)}</p></div></div>`;
-          }
-          if (/^CHAPTER\s+\d+/i.test(block)) {
-            return `<div class="d-mask"><h3 class="detail-chapter">${escapeHtml(block)}</h3></div>`;
-          }
-          if (/^Lesson:/i.test(block)) {
-            const text = block.replace(/^Lesson:\s*/i, '');
-            return `<div class="d-mask"><div class="detail-lesson"><span class="detail-block-kicker">LESSON</span><p>${escapeHtml(text)}</p></div></div>`;
-          }
-          if (/^Reflection:/i.test(block)) {
-            const lines = block.split(/\r?\n/).slice(1).map((l) => l.replace(/^-\s*/, '').trim()).filter(Boolean);
-            const items = lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('');
-            return `<div class="d-mask"><div class="detail-reflection"><span class="detail-block-kicker">REFLECTION</span><ul>${items}</ul></div></div>`;
-          }
-          if (/^PRACTICE\s+[—-]/i.test(block)) {
-            const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-            const heading = lines[0];
-            const rest = lines.slice(1).map((l) => `<p>${escapeHtml(l)}</p>`).join('');
-            return `<div class="d-mask"><div class="detail-practice"><span class="detail-block-kicker">${escapeHtml(heading)}</span>${rest}</div></div>`;
-          }
-          if (/^KEY TAKEAWAY:/i.test(block)) {
-            const text = block.replace(/^KEY TAKEAWAY:\s*/i, '');
-            return `<div class="d-mask"><div class="detail-takeaway"><span class="detail-block-kicker">KEY TAKEAWAY</span><p>${escapeHtml(text)}</p></div></div>`;
-          }
-          return `<div class="d-mask"><p>${escapeHtml(block)}</p></div>`;
-        })
-        .join('');
+      const out = [];
+      let curChapter = null;
+      let curChapterBlocks = [];
+
+      function flushChapter() {
+        if (!curChapter) return;
+        out.push(
+          `<div class="detail-chapter-acc">` +
+            `<button type="button" class="detail-chapter-toggle" aria-expanded="false">` +
+              `<span class="detail-chapter-chevron" aria-hidden="true">&#9656;</span>` +
+              `<span class="detail-chapter-label">${escapeHtml(curChapter)}</span>` +
+            `</button>` +
+            `<div class="detail-chapter-body" hidden>${curChapterBlocks.join('')}</div>` +
+          `</div>`
+        );
+        curChapter = null;
+        curChapterBlocks = [];
+      }
+
+      blocks.forEach((block) => {
+        if (/^CHAPTER\s+\d+/i.test(block)) {
+          flushChapter();
+          curChapter = block;
+          return;
+        }
+        if (/^(Reflection:|PRACTICE\s+[—-]|KEY TAKEAWAY:|={3,}|CLOSING NOTE)/i.test(block)) {
+          flushChapter();
+          out.push(renderSingleBlock(block));
+          return;
+        }
+        if (curChapter) {
+          curChapterBlocks.push(renderSingleBlock(block));
+        } else {
+          out.push(renderSingleBlock(block));
+        }
+      });
+      flushChapter();
+      return out.join('');
     }
 
     const paragraphs = renderBodyBlocks(activePost.body || activePost.synopsis || '');
@@ -1042,6 +1076,18 @@
       <div class="detail-body">${paragraphs}</div>
       <div class="d-mask"><div class="detail-credit">${escapeHtml(activePost.credit || '')}</div></div>
     `;
+
+    leftEl.querySelectorAll('.detail-chapter-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const acc = btn.closest('.detail-chapter-acc');
+        const body = acc && acc.querySelector('.detail-chapter-body');
+        if (!acc || !body) return;
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        acc.classList.toggle('is-open', !isOpen);
+        body.hidden = isOpen;
+      });
+    });
 
     leftEl.querySelector('.detail-close-btn').addEventListener('click', closeDetail);
 
