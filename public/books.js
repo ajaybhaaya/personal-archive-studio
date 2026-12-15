@@ -1010,6 +1010,8 @@
       const out = [];
       let curChapter = null;
       let curChapterBlocks = [];
+      const takeawaysBlocks = [];
+      let inTakeaways = false;
 
       function flushChapter() {
         if (!curChapter) return;
@@ -1029,21 +1031,37 @@
       blocks.forEach((block) => {
         if (/^CHAPTER\s+\d+/i.test(block)) {
           flushChapter();
+          inTakeaways = false;
           curChapter = block;
           return;
         }
         if (/^(Reflection:|PRACTICE\s+[—-]|KEY TAKEAWAY:|={3,}|CLOSING NOTE)/i.test(block)) {
           flushChapter();
-          out.push(renderSingleBlock(block));
+          inTakeaways = true;
+          takeawaysBlocks.push(renderSingleBlock(block));
           return;
         }
-        if (curChapter) {
+        if (inTakeaways) {
+          takeawaysBlocks.push(renderSingleBlock(block));
+        } else if (curChapter) {
           curChapterBlocks.push(renderSingleBlock(block));
         } else {
           out.push(renderSingleBlock(block));
         }
       });
       flushChapter();
+
+      if (takeawaysBlocks.length > 0) {
+        out.push(
+          `<div class="detail-chapter-acc">` +
+            `<button type="button" class="detail-chapter-toggle" aria-expanded="false">` +
+              `<span class="detail-chapter-chevron" aria-hidden="true">&#9656;</span>` +
+              `<span class="detail-chapter-label">Reflection, Practice &amp; Key Takeaways</span>` +
+            `</button>` +
+            `<div class="detail-chapter-body" hidden>${takeawaysBlocks.join('')}</div>` +
+          `</div>`
+        );
+      }
       return out.join('');
     }
 
