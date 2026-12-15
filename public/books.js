@@ -426,6 +426,15 @@
         vhs.className = 'vhs-item';
         vhs.dataset.copy = String(copy);
         vhs.dataset.idx = String(idx);
+        vhs.setAttribute('role', 'button');
+        vhs.setAttribute('tabindex', '-1');
+        vhs.setAttribute('aria-label', `${post.title}, ${post.year}, ${post.genre}`);
+        vhs.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            vhs.click();
+          }
+        });
         const globalIdx = copy * N + idx;
 
         const tilt = document.createElement('div');
@@ -528,7 +537,7 @@
         .join('');
       captionEl.innerHTML = `
         <span class="mask-line books-cap-sub"><span>${escapeHtml(post.year)} · ${escapeHtml(post.romaji || '')} · ${escapeHtml(post.genre)}</span></span>
-        <span class="mask-line books-cap-title"><span>${escapeHtml(post.title)}</span></span>
+        <h2 class="mask-line books-cap-title"><span>${escapeHtml(post.title)}</span></h2>
         <span class="mask-line"><span class="books-cap-tags">${tagsHtml}</span></span>
       `;
     };
@@ -642,6 +651,7 @@
         const isCenter = ar < 0.35;
         if (node.lastCenter !== isCenter) {
           node.el.classList.toggle('is-center', isCenter);
+          node.el.setAttribute('tabindex', isCenter ? '0' : '-1');
           node.lastCenter = isCenter;
         }
 
@@ -1258,6 +1268,7 @@
   function buildDOM(container) {
     container.innerHTML = `
       <div class="books-root">
+        <h1 class="sr-only">Books &amp; Personal Blog</h1>
         <div class="books-grain" aria-hidden="true"></div>
 
         <header class="books-topbar">
