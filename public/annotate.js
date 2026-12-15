@@ -590,10 +590,17 @@
 
   function isAdminUser() {
     var auth = window.ArchiveAuth;
-    if (!auth || !auth.getUser || !auth.getProfile || !auth.isAdmin) return false;
-    var user = auth.getUser();
-    var profile = auth.getProfile();
-    return Boolean(user && profile && profile.role === 'admin' && auth.isAdmin());
+    var user = auth && auth.getUser ? auth.getUser() : null;
+    var profile = auth && auth.getProfile ? auth.getProfile() : null;
+    if (user && profile) {
+      return Boolean(profile.role === 'admin' && auth.isAdmin && auth.isAdmin());
+    }
+    if (!user) {
+      try {
+        return localStorage.getItem('personal_archive_admin_device_v1') === '1';
+      } catch (_) {}
+    }
+    return false;
   }
 
   function teardownUI() {

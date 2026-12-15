@@ -29,7 +29,18 @@
   }
 
   function notifyAuthChange() {
-    document.body.dataset.role = isAdmin() ? 'admin' : 'reader';
+    var adminFlag = isAdmin();
+    try {
+      if (currentUser && currentProfile) {
+        if (adminFlag) localStorage.setItem('personal_archive_admin_device_v1', '1');
+        else localStorage.removeItem('personal_archive_admin_device_v1');
+      }
+    } catch (_) {}
+    var isAdminDevice = adminFlag;
+    if (!currentUser) {
+      try { isAdminDevice = localStorage.getItem('personal_archive_admin_device_v1') === '1'; } catch (_) {}
+    }
+    document.body.dataset.role = isAdminDevice ? 'admin' : 'reader';
     window.dispatchEvent(new CustomEvent('archive:auth-changed', {
       detail: {
         user: currentUser,

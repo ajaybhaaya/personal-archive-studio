@@ -7,16 +7,16 @@
   display: none;
 }
 
-body[data-auth="signed-in"][data-role="admin"] .ann-trigger {
+body[data-role="admin"] .ann-trigger {
   display: inline-flex;
 }
 
-body[data-auth="signed-in"][data-role="admin"] .ann-panel:not([hidden]) {
+body[data-role="admin"] .ann-panel:not([hidden]) {
   display: flex;
 }
 
-body[data-auth="signed-in"][data-role="admin"] .ann-highlight-box:not([hidden]),
-body[data-auth="signed-in"][data-role="admin"] .ann-pin {
+body[data-role="admin"] .ann-highlight-box:not([hidden]),
+body[data-role="admin"] .ann-pin {
   display: flex;
 }
 
@@ -24,7 +24,7 @@ body[data-auth="signed-in"][data-role="admin"] .ann-pin {
   position: fixed;
   bottom: max(16px, env(safe-area-inset-bottom, 16px));
   right: max(16px, env(safe-area-inset-right, 16px));
-  z-index: 9850;
+  z-index: 10050;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -70,7 +70,7 @@ body[data-auth="signed-in"][data-role="admin"] .ann-pin {
 .ann-highlight-box {
   position: fixed;
   pointer-events: none;
-  z-index: 9840;
+  z-index: 10040;
   border: 2px solid #b5402a;
   background: rgba(181, 64, 42, 0.08);
   border-radius: 4px;
@@ -87,7 +87,7 @@ body[data-auth="signed-in"][data-role="admin"] .ann-pin {
   right: 16px;
   width: min(336px, calc(100vw - 32px));
   max-height: calc(100vh - 130px);
-  z-index: 9860;
+  z-index: 10060;
   background: rgba(244, 242, 237, 0.98);
   border: 1px solid rgba(20, 20, 20, 0.18);
   border-radius: 16px;
@@ -344,7 +344,7 @@ body[data-auth="signed-in"][data-role="admin"] .ann-pin {
 
 .ann-pin {
   position: fixed;
-  z-index: 9835;
+  z-index: 10035;
   width: 24px;
   height: 24px;
   margin: -12px 0 0 -12px;
