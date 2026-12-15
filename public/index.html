@@ -50,10 +50,6 @@
       visibility: hidden;
       pointer-events: none;
       transform: translateY(8px);
-      transition:
-        opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-        visibility 0s linear 0.26s;
     }
 
     #app-shell > .app-section.active {
@@ -61,10 +57,22 @@
       visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
-      transition:
-        opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
-        transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-        visibility 0s linear 0s;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #app-shell > .app-section {
+        transition:
+          opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0s linear 0.26s;
+      }
+
+      #app-shell > .app-section.active {
+        transition:
+          opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0s linear 0s;
+      }
     }
 
     #section-books,

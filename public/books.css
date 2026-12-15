@@ -838,6 +838,17 @@
   touch-action: manipulation;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  #section-books .vhs-tilt,
+  #section-books .mask-line > span,
+  #section-books .books-tab-ind,
+  #section-books .detail-backdrop,
+  #section-books .detail-sheet {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 @media (max-width: 767px) {
   .books-topbar {
     display: flex;

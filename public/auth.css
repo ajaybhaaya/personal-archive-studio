@@ -543,6 +543,16 @@ body[data-auth="pending"] .section-switcher {
   opacity: 0.85;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .auth-switch-container::before,
+  .auth-signin-signup,
+  .auth-switch-form,
+  .auth-panel .auth-panel-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 body[data-section="home"][data-home-theme="dark"] .auth-dock {
   background: rgba(20, 20, 22, 0.78);
   border-color: rgba(255, 255, 255, 0.16);

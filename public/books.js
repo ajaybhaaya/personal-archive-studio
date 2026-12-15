@@ -47,6 +47,7 @@
   let lastTickTime = 0;
   let pendingTilt = null;
   let pendingCursorUpdate = false;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let rootEl = null;
   let stageEl = null;
   let shelfEl = null;
@@ -493,7 +494,7 @@
         });
 
         vhs.addEventListener('mousemove', (e) => {
-          if (isDetailOpen || dragState.active || !vhs.classList.contains('is-center')) return;
+          if (reduced || isDetailOpen || dragState.active || !vhs.classList.contains('is-center')) return;
           pendingTilt = { tilt, x: e.offsetX, y: e.offsetY };
           startLoop();
         });
@@ -595,7 +596,7 @@
     let settled = false;
     if (N > 0 && itemNodes.length > 0) {
       const diff = target - smooth;
-      if (!dragState.active && Math.abs(diff) < 0.0008) {
+      if (reduced || (!dragState.active && Math.abs(diff) < 0.0008)) {
         smooth = target;
         settled = true;
       } else {
@@ -733,7 +734,7 @@
     updateCursorState();
 
     const sheetEl = detailEl.querySelector('.detail-sheet');
-    if (sheetEl) {
+    if (sheetEl && !reduced) {
       if (activeSheetAnim) {
         activeSheetAnim.cancel();
         activeSheetAnim = null;
