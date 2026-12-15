@@ -1223,3 +1223,9 @@
     display: inline-flex;
   }
 }
+
+@media (max-width: 600px) {
+  .rw-cover-strip {
+    display: none;
+  }
+}

@@ -858,7 +858,19 @@
     display: none;
   }
   .books-tabs {
-    gap: 16px;
+    gap: 10px;
+  }
+  .books-tab {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .books-back-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .books-arrow {
+    width: 44px;
+    height: 44px;
   }
   .books-arrow.prev {
     left: 10px;
