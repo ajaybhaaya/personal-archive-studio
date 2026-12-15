@@ -136,8 +136,8 @@
     let cached = coverCanvasCache[key];
     if (!cached) {
       cached = document.createElement('canvas');
-      cached.width = isSpine ? 142 : 474;
-      cached.height = isSpine ? 840 : 900;
+      cached.width = isSpine ? 96 : 320;
+      cached.height = isSpine ? 568 : 608;
       renderCoverCanvas(cached, post, isSpine);
       coverCanvasCache[key] = cached;
     }
@@ -213,10 +213,10 @@
   }
 
   function renderCoverCanvas(canvas, post, isSpine = false) {
-    const w = isSpine ? 142 : 474;
-    const h = isSpine ? 840 : 900;
-    if (canvas.width !== w) canvas.width = w;
-    if (canvas.height !== h) canvas.height = h;
+    const w = canvas.width || (isSpine ? 96 : 320);
+    const h = canvas.height || (isSpine ? 568 : 608);
+    if (!canvas.width) canvas.width = w;
+    if (!canvas.height) canvas.height = h;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -626,7 +626,7 @@
         const r = i - smooth;
         const ar = Math.abs(r);
 
-        if (ar > 5) {
+        if (ar > 4.2) {
           if (node.visible !== false) {
             node.el.style.display = 'none';
             node.visible = false;
@@ -636,6 +636,17 @@
         if (node.visible !== true) {
           node.el.style.display = 'block';
           node.visible = true;
+        }
+
+        const showL = r > 0.12;
+        const showR = r < -0.12;
+        if (node.lastShowL !== showL) {
+          node.spineL.style.display = showL ? 'block' : 'none';
+          node.lastShowL = showL;
+        }
+        if (node.lastShowR !== showR) {
+          node.spineR.style.display = showR ? 'block' : 'none';
+          node.lastShowR = showR;
         }
 
         const x = F(r, m);
