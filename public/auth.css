@@ -464,7 +464,7 @@ body[data-auth="pending"] .section-switcher {
 
 @media (max-width: 570px) {
   .auth-switch-container {
-    min-height: auto;
+    min-height: 640px;
     height: auto;
   }
   .auth-panels-container {
