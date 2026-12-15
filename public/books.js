@@ -378,9 +378,9 @@
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const H = vw <= 767 ? Math.min(vw * 0.56, vh * 0.4) : Math.min(vh * 0.46, vw * 0.28);
-    const ws = (H * 12) / 85;
+    const ws = (H * 20) / 85;
     const d = (H * 55) / 85;
-    const gap = H * 0.035;
+    const gap = H * 0.04;
     return { H, ws, d, gap };
   }
 
@@ -398,7 +398,8 @@
     const ar = Math.abs(r);
     const t = Math.min(ar, 1);
     const e = 1 - t * t * (3 - 2 * t);
-    const rotY = (r < 0 ? 1 : -1) * (1 - e) * 76;
+    const sideRot = (r < 0 ? 1 : -1) * (1 - e) * 62;
+    const rotY = sideRot + e * 16;
     const z = e * 125 - Math.min(ar, 5) * 14;
     const y = e * -6;
     const shade = clamp((1 - e) * 0.24 + Math.max(0, ar - 1) * 0.04, 0, 0.52);
@@ -634,8 +635,10 @@
           node.visible = true;
         }
 
-        const showL = r > 0.12;
-        const showR = r < -0.12;
+        const x = F(r, m);
+        const { rotY, z, y, shade } = B(r);
+        const showL = rotY > 0.8;
+        const showR = rotY < -0.8;
         if (node.lastShowL !== showL) {
           node.spineL.style.display = showL ? 'block' : 'none';
           node.lastShowL = showL;
@@ -644,9 +647,6 @@
           node.spineR.style.display = showR ? 'block' : 'none';
           node.lastShowR = showR;
         }
-
-        const x = F(r, m);
-        const { rotY, z, y, shade } = B(r);
         const isHovered = hoverIdx === i && ar > 0.45;
         const hoverY = isHovered ? -10 : 0;
 

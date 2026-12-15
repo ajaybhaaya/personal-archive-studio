@@ -9,9 +9,9 @@
   --rule: rgba(20, 20, 20, .9);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --H: min(46vh, 28vw);
-  --ws: calc(var(--H) * 12 / 85);
+  --ws: calc(var(--H) * 20 / 85);
   --d: calc(var(--H) * 55 / 85);
-  --gap: calc(var(--H) * 0.035);
+  --gap: calc(var(--H) * 0.04);
 
   background: var(--paper);
   color: var(--ink);
@@ -224,8 +224,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 2200px;
-  perspective-origin: 50% 48%;
+  perspective: 1900px;
+  perspective-origin: 50% 22%;
   overflow: visible;
   touch-action: pan-y;
 }
