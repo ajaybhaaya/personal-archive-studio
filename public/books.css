@@ -434,8 +434,8 @@
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(20, 20, 20, .28);
-  background: rgba(237, 235, 230, .92);
-  color: var(--ink);
+  background: #ffffff;
+  color: #000000;
   cursor: pointer;
   transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
 }
@@ -456,7 +456,7 @@
 
 /* Masked Caption Swap */
 .books-caption {
-  margin-top: 10px;
+  margin-top: 42px;
   text-align: center;
   display: flex;
   flex-direction: column;
