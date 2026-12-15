@@ -234,6 +234,8 @@
   let offscreenSpine = null;
   let cachedMetrics = null;
   let lastTickTime = 0;
+  let pendingTilt = null;
+  let pendingCursorUpdate = false;
   let rootEl = null;
   let stageEl = null;
   let shelfEl = null;
@@ -665,21 +667,22 @@
         vhs.addEventListener('mouseenter', () => {
           if (isDetailOpen) return;
           hoverIdx = globalIdx;
-          updateCursorState();
+          pendingCursorUpdate = true;
+          startLoop();
         });
 
         vhs.addEventListener('mouseleave', () => {
           if (hoverIdx === globalIdx) hoverIdx = -1;
+          if (pendingTilt && pendingTilt.tilt === tilt) pendingTilt = null;
           tilt.style.transform = '';
-          updateCursorState();
+          pendingCursorUpdate = true;
+          startLoop();
         });
 
         vhs.addEventListener('mousemove', (e) => {
           if (isDetailOpen || dragState.active || !vhs.classList.contains('is-center')) return;
-          const m = cachedMetrics || getShelfMetrics();
-          const nx = (e.offsetX / Math.max(1, m.d)) - 0.5;
-          const ny = (e.offsetY / Math.max(1, m.H)) - 0.5;
-          tilt.style.transform = `rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg) translateY(-6px)`;
+          pendingTilt = { tilt, x: e.offsetX, y: e.offsetY };
+          startLoop();
         });
 
         vhs.addEventListener('click', () => {
@@ -759,6 +762,19 @@
 
     const dt = lastTickTime ? Math.min(0.05, Math.max(0.004, (now - lastTickTime) / 1000)) : 0.016;
     lastTickTime = now;
+
+    if (pendingTilt) {
+      const mt = cachedMetrics || getShelfMetrics();
+      const nx = (pendingTilt.x / Math.max(1, mt.d)) - 0.5;
+      const ny = (pendingTilt.y / Math.max(1, mt.H)) - 0.5;
+      pendingTilt.tilt.style.transform = `rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg) translateY(-6px)`;
+      pendingTilt = null;
+    }
+
+    if (pendingCursorUpdate) {
+      updateCursorState();
+      pendingCursorUpdate = false;
+    }
 
     const N = filtered.length;
     let settled = false;
@@ -1602,9 +1618,12 @@
       if (!isVisible || isDetailOpen) return;
       pointerX = e.clientX;
       pointerY = e.clientY;
-      updateCursorState();
+      pendingCursorUpdate = true;
 
-      if (!dragState.active) return;
+      if (!dragState.active) {
+        if (hoverIdx >= 0) startLoop();
+        return;
+      }
       const dx = e.clientX - dragState.startX;
       if (Math.abs(dx) > 5) dragState.moved = true;
       target = dragState.startTarget - dx * 0.012;
