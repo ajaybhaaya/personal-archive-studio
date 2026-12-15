@@ -618,6 +618,10 @@
         coverImg.src = getCachedDataUrl(post, false);
         cover.appendChild(coverImg);
 
+        const shadeEl = document.createElement('div');
+        shadeEl.className = 'vhs-shade';
+        cover.appendChild(shadeEl);
+
         const playRing = document.createElement('div');
         playRing.className = 'vhs-play-ring';
         playRing.innerHTML = '<svg viewBox="0 0 16 16"><polygon points="3,2 14,8 3,14"/></svg>';
@@ -632,6 +636,9 @@
         const spineSrc = getCachedDataUrl(post, true);
         spineLImg.src = spineSrc;
         spineL.appendChild(spineLImg);
+        const spineShadeL = document.createElement('div');
+        spineShadeL.className = 'vhs-shade';
+        spineL.appendChild(spineShadeL);
 
         const spineR = document.createElement('div');
         spineR.className = 'vhs-spine-r';
@@ -641,6 +648,9 @@
         spineRImg.alt = '';
         spineRImg.src = spineSrc;
         spineR.appendChild(spineRImg);
+        const spineShadeR = document.createElement('div');
+        spineShadeR.className = 'vhs-shade';
+        spineR.appendChild(spineShadeR);
 
         const back = document.createElement('div');
         back.className = 'vhs-back';
@@ -684,7 +694,7 @@
         });
 
         shelfEl.appendChild(vhs);
-        itemNodes.push({ el: vhs, tilt, cover, spineL, spineR, post, globalIdx, dataIdx: idx });
+        itemNodes.push({ el: vhs, tilt, cover, spineL, spineR, shadeEl, spineShadeL, spineShadeR, post, globalIdx, dataIdx: idx });
       }
     }
 
@@ -813,13 +823,13 @@
           node.lastCenter = isCenter;
         }
 
-        const shCover = (shade * 0.65).toFixed(2);
-        if (node.lastShade !== shCover) {
-          node.lastShade = shCover;
-          node.cover.style.setProperty('--shade', shCover);
-          const shSpine = (shade * 0.9).toFixed(2);
-          node.spineL.style.setProperty('--shade', shSpine);
-          node.spineR.style.setProperty('--shade', shSpine);
+        const sh = (shade * 0.65).toFixed(3);
+        if (node.lastShade !== sh) {
+          node.lastShade = sh;
+          node.shadeEl.style.opacity = sh;
+          const shSpine = (shade * 0.9).toFixed(3);
+          if (node.spineShadeL) node.spineShadeL.style.opacity = shSpine;
+          if (node.spineShadeR) node.spineShadeR.style.opacity = shSpine;
         }
       }
     }

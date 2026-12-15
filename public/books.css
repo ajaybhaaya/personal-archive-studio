@@ -324,14 +324,13 @@
   pointer-events: none;
 }
 
-.vhs-cover::after,
-.vhs-spine::after,
-.vhs-spine-r::after {
-  content: '';
+.vhs-shade {
   position: absolute;
   inset: 0;
-  background: rgba(16, 15, 13, var(--shade, 0));
+  background: #100f0d;
+  opacity: 0;
   pointer-events: none;
+  will-change: opacity;
 }
 
 /* Play Ring on Center Cover */
