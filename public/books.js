@@ -2,18 +2,18 @@
   'use strict';
 
   const BOOK_COVERS = {
-    happiness: 'assets/books/happiness.jpg',
-    sorrow: 'assets/books/sorrow.jpg',
-    lessons: 'assets/books/lessons.jpg',
-    courage: 'assets/books/courage.jpg',
-    solitude: 'assets/books/solitude.jpg',
-    wonder: 'assets/books/wonder.jpg',
-    memory: 'assets/books/memory.jpg',
-    patience: 'assets/books/patience.jpg',
-    forgiveness: 'assets/books/forgiveness.jpg',
-    ambition: 'assets/books/ambition.jpg',
-    silence: 'assets/books/silence.jpg',
-    gratitude: 'assets/books/gratitude.jpg',
+    happiness: 'assets/books/happiness.webp',
+    sorrow: 'assets/books/sorrow.webp',
+    lessons: 'assets/books/lessons.webp',
+    courage: 'assets/books/courage.webp',
+    solitude: 'assets/books/solitude.webp',
+    wonder: 'assets/books/wonder.webp',
+    memory: 'assets/books/memory.webp',
+    patience: 'assets/books/patience.webp',
+    forgiveness: 'assets/books/forgiveness.webp',
+    ambition: 'assets/books/ambition.webp',
+    silence: 'assets/books/silence.webp',
+    gratitude: 'assets/books/gratitude.webp',
   };
 
   const CROP_KEYS = [
@@ -407,7 +407,7 @@
     if (!ctx) return;
 
     const coverKey = post.cropKey || post.id;
-    const coverUrl = post.coverUrl || BOOK_COVERS[coverKey];
+    const coverUrl = BOOK_COVERS[coverKey] || post.coverUrl;
     const img = sheetImages[coverKey] || (coverUrl ? loadCoverImage(coverKey, coverUrl) : null);
 
     const [bg, fg, accent] = post.palette || ['#1D2B44', '#EDEBE6', '#1F3FB0'];
