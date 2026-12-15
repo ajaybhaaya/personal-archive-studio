@@ -229,9 +229,7 @@
   ];
 
   const sheetImages = {};
-  const renderedBitmapCache = {};
-  let offscreenFront = null;
-  let offscreenSpine = null;
+  const coverCanvasCache = {};
   let cachedMetrics = null;
   let lastTickTime = 0;
   let pendingTilt = null;
@@ -319,42 +317,51 @@
     };
   }
 
-  function getCachedDataUrl(post, isSpine) {
-    const coverKey = post.cropKey || post.id;
-    const cacheKey = coverKey + (isSpine ? ':s' : ':f');
-    if (renderedBitmapCache[cacheKey]) return renderedBitmapCache[cacheKey];
-    let c = isSpine ? offscreenSpine : offscreenFront;
-    if (!c) {
-      c = document.createElement('canvas');
-      if (isSpine) offscreenSpine = c;
-      else offscreenFront = c;
+  function buildCoverCanvas(post, isSpine) {
+    const key = (post.cropKey || post.id) + (isSpine ? ':s' : ':c');
+    let cached = coverCanvasCache[key];
+    if (!cached) {
+      cached = document.createElement('canvas');
+      cached.width = isSpine ? 142 : 474;
+      cached.height = isSpine ? 840 : 900;
+      renderCoverCanvas(cached, post, isSpine);
+      coverCanvasCache[key] = cached;
     }
-    renderCoverCanvas(c, post, isSpine);
-    try {
-      const url = c.toDataURL('image/jpeg', 0.88);
-      renderedBitmapCache[cacheKey] = url;
-      return url;
-    } catch (_) {
-      return '';
-    }
+    const c = document.createElement('canvas');
+    c.width = cached.width;
+    c.height = cached.height;
+    const ctx = c.getContext('2d');
+    if (ctx) ctx.drawImage(cached, 0, 0);
+    return c;
   }
 
   function redrawKeyCanvases(coverKey) {
     if (coverKey) {
-      delete renderedBitmapCache[coverKey + ':f'];
-      delete renderedBitmapCache[coverKey + ':s'];
+      delete coverCanvasCache[coverKey + ':c'];
+      delete coverCanvasCache[coverKey + ':s'];
     }
     itemNodes.forEach((node) => {
       const k = node.post.cropKey || node.post.id;
       if (coverKey && k !== coverKey) return;
-      const cImg = node.cover.querySelector('img');
-      const slImg = node.spineL.querySelector('img');
-      const srImg = node.spineR.querySelector('img');
-      const fUrl = getCachedDataUrl(node.post, false);
-      const sUrl = getCachedDataUrl(node.post, true);
-      if (cImg && fUrl) cImg.src = fUrl;
-      if (slImg && sUrl) slImg.src = sUrl;
-      if (srImg && sUrl) srImg.src = sUrl;
+      const cCan = node.cover.querySelector('canvas');
+      const slCan = node.spineL.querySelector('canvas');
+      const srCan = node.spineR.querySelector('canvas');
+      if (cCan) {
+        const srcC = buildCoverCanvas(node.post, false);
+        const ctx = cCan.getContext('2d');
+        if (ctx) ctx.drawImage(srcC, 0, 0);
+      }
+      if (slCan || srCan) {
+        const srcS = buildCoverCanvas(node.post, true);
+        if (slCan) {
+          const ctxL = slCan.getContext('2d');
+          if (ctxL) ctxL.drawImage(srcS, 0, 0);
+        }
+        if (srCan) {
+          const ctxR = srCan.getContext('2d');
+          if (ctxR) ctxR.drawImage(srcS, 0, 0);
+        }
+      }
     });
     if (isDetailOpen && activePost && detailEl) {
       const k = activePost.cropKey || activePost.id;
@@ -599,7 +606,7 @@
     const N = filtered.length;
     if (N === 0) return;
 
-    for (let copy = 0; copy < 3; copy++) {
+    for (let copy = 0; copy < 2; copy++) {
       for (let idx = 0; idx < N; idx++) {
         const post = filtered[idx];
         const vhs = document.createElement('div');
@@ -613,12 +620,7 @@
 
         const cover = document.createElement('div');
         cover.className = 'vhs-cover';
-        const coverImg = document.createElement('img');
-        coverImg.decoding = 'async';
-        coverImg.draggable = false;
-        coverImg.alt = post.title || '';
-        coverImg.src = getCachedDataUrl(post, false);
-        cover.appendChild(coverImg);
+        cover.appendChild(buildCoverCanvas(post, false));
 
         const shadeEl = document.createElement('div');
         shadeEl.className = 'vhs-shade';
@@ -631,25 +633,14 @@
 
         const spineL = document.createElement('div');
         spineL.className = 'vhs-spine';
-        const spineLImg = document.createElement('img');
-        spineLImg.decoding = 'async';
-        spineLImg.draggable = false;
-        spineLImg.alt = '';
-        const spineSrc = getCachedDataUrl(post, true);
-        spineLImg.src = spineSrc;
-        spineL.appendChild(spineLImg);
+        spineL.appendChild(buildCoverCanvas(post, true));
         const spineShadeL = document.createElement('div');
         spineShadeL.className = 'vhs-shade';
         spineL.appendChild(spineShadeL);
 
         const spineR = document.createElement('div');
         spineR.className = 'vhs-spine-r';
-        const spineRImg = document.createElement('img');
-        spineRImg.decoding = 'async';
-        spineRImg.draggable = false;
-        spineRImg.alt = '';
-        spineRImg.src = spineSrc;
-        spineR.appendChild(spineRImg);
+        spineR.appendChild(buildCoverCanvas(post, true));
         const spineShadeR = document.createElement('div');
         spineShadeR.className = 'vhs-shade';
         spineR.appendChild(spineShadeR);
@@ -707,7 +698,9 @@
         : N >= 6
         ? 5
         : Math.floor(N / 2);
-    target = N + clamp(startOffset, 0, N - 1);
+    let initT = clamp(startOffset, 0, N - 1);
+    if (initT < N * 0.5) initT += N;
+    target = initT;
     smooth = target;
     lastCenterDataIdx = -1;
     updateCaption(filtered[target % N], false);
@@ -791,7 +784,7 @@
       if (smooth < N * 0.5) {
         smooth += N;
         target += N;
-      } else if (smooth >= N * 2.5) {
+      } else if (smooth >= N * 1.5) {
         smooth -= N;
         target -= N;
       }
@@ -810,7 +803,7 @@
         const r = i - smooth;
         const ar = Math.abs(r);
 
-        if (ar > 7) {
+        if (ar > 5) {
           if (node.visible !== false) {
             node.el.style.display = 'none';
             node.visible = false;
