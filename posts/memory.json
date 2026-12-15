@@ -1,0 +1,29 @@
+{
+  "id": "memory",
+  "order": 7,
+  "cropKey": "memory",
+  "coverUrl": "https://xdtxsjyqrnqbpmbfayab.supabase.co/storage/v1/object/public/archive-covers/books/memory.jpg",
+  "palette": [
+    "#7D5A44",
+    "#F4F2ED",
+    "#4E7B7F"
+  ],
+  "title": "Salt & Aperture",
+  "romaji": "CHAPTER 07 / MEMORY",
+  "kanji": "",
+  "year": 1973,
+  "decade": "1970s",
+  "genre": "Memory",
+  "minutes": 96,
+  "synopsis": "Memory is not a perfect recording of the past. It is a reconstructive process that helps people build continuity, interpret experience, and maintain a sense of identity.",
+  "body": "Central idea: Memory is not a perfect recording of the past. It is a reconstructive process that helps people build continuity, interpret experience, and maintain a sense of identity.\n\nCHAPTER 1 — THE PAST IS REBUILT, NOT REPLAYED\n\nPeople often imagine memory as a library in which every event is stored exactly as it happened. In reality, remembering involves reconstruction. A present question, a later conversation, an emotion, or newly learned information can influence which details become prominent.\n\nThis does not mean every memory is false. It means that memory is more flexible and interpretive than a recording device. Confidence alone cannot guarantee accuracy.\n\nA person may remember the broad meaning of an event while details shift over time. Recognizing this helps people become more careful when interpreting disagreements about the past.\n\nLesson: A sincere memory can still be incomplete.\n\nCHAPTER 2 — MEMORY AND THE STORY OF SELF\n\nPeople use memories to explain who they are. They remember challenges, choices, relationships, achievements, and turning points, then connect them into a story.\n\nThat story provides continuity, but it can also become restrictive. If someone defines themselves only through an old mistake, they may overlook later learning. If they remember only success, they may fail to recognize the help and circumstances that contributed to it.\n\nIdentity is not simply a collection of remembered events. It is also shaped by present choices and future possibilities.\n\nLesson: Your past contributes to your identity, but it does not have to imprison it.\n\nCHAPTER 3 — THE VALUE OF REVISITING A MEMORY\n\nRevisiting an experience can sometimes change the way it is understood. New information may reveal context that was missing. A person may recognize that an old interpretation was too harsh, too simple, or based on limited knowledge.\n\nThis should be approached carefully. Memory is not a tool for inventing a more convenient past. The aim is to distinguish what can be supported from what has been inferred, and to allow present understanding to become more nuanced.\n\nCHAPTER 4 — THE PLATFORM & ARCHITECTING RECALL (LIVED EXPERIENCE)\n\nA fleeting, unscripted encounter on a crowded railway platform lingers in the mind long after the train departs—not because every detail was recorded like a camera, but because of the emotional resonance attached to it. That same fascination with how human recall works inspired the building of a structured personal neural memory engine (\"AI-Ego\"): an attempt to preserve insights, milestones, and evolving thoughts deliberately so passing moments become lasting architecture.\n\nLesson: Fleeting encounters and personal milestones shape who we are; preserving them intentionally turns passing moments into lasting architecture.\n\nReflection:\n- Which part of a remembered event is clear, and which part is uncertain?\n- Has your interpretation changed as you have learned more?\n- Are you using one memory as the entire definition of a person?\n\nPRACTICE — FACT, FEELING, INTERPRETATION\nWrite about a non-sensitive, ordinary memory in three columns:\n1. Details you can reasonably verify.\n2. Feelings you associate with it.\n3. Meanings you have attached to it.\nNotice where the columns differ. Do not force certainty where it does not exist.\n\nKEY TAKEAWAY: Memory gives life continuity, but humility about memory gives that continuity honesty.",
+  "tags": [
+    "Memory",
+    "Nostalgia",
+    "Time"
+  ],
+  "mediaFile": "",
+  "isDefault": true,
+  "createdAt": "2026-12-13T17:07:32Z",
+  "updatedAt": "2026-12-13T17:07:32Z"
+}

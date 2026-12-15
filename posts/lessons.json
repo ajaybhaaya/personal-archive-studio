@@ -1,0 +1,29 @@
+{
+  "id": "lessons",
+  "order": 3,
+  "cropKey": "lessons",
+  "coverUrl": "https://xdtxsjyqrnqbpmbfayab.supabase.co/storage/v1/object/public/archive-covers/books/lessons.jpg",
+  "palette": [
+    "#2D5A3C",
+    "#F4F2ED",
+    "#D9A441"
+  ],
+  "title": "Notes on Walking Alone",
+  "romaji": "CHAPTER 03 / LIFE LESSONS",
+  "kanji": "",
+  "year": 1964,
+  "decade": "1960s",
+  "genre": "Life Lessons",
+  "minutes": 121,
+  "synopsis": "A thoughtful life is built by examining assumptions, learning from consequences, and recognizing how habits, environments, and interpretations shape behavior.",
+  "body": "Central idea: A thoughtful life is built by examining assumptions, learning from consequences, and recognizing how habits, environments, and interpretations shape behavior.\n\nCHAPTER 1 — THE FIRST LESSON IS TO OBSERVE\n\nPeople do not always act from the reasons they give themselves. Decisions can be influenced by habit, social pressure, attention, emotion, convenience, and the environment around them.\n\nObservation is therefore a useful starting point. Instead of immediately judging an action as wise or foolish, ask what conditions made it likely. Was the person tired? Was the choice familiar? Was there pressure to fit in? Was a short-term reward more visible than a long-term consequence?\n\nUnderstanding causes does not mean excusing every action. It makes learning more precise. If a pattern is partly shaped by the environment, changing the environment may be more effective than relying on willpower alone.\n\nLesson: Before judging a pattern, study the conditions that keep producing it.\n\nCHAPTER 2 — THE MAP IS NOT THE TERRITORY\n\nHuman perception is not a perfect recording of reality. Attention selects some details and leaves others in the background. Expectations influence what people notice. Two observers can encounter the same event and remember different aspects of it.\n\nThis does not mean that truth is impossible. It means that confidence should be balanced with curiosity. A person can sincerely remember something and still be mistaken about details or interpretation.\n\nA useful thinker can say, “This is what I currently understand,” rather than “My first interpretation must be correct.”\n\nLesson: Intellectual humility is not weakness; it is a method for getting closer to reality.\n\nCHAPTER 3 — SMALL SYSTEMS SHAPE LARGE OUTCOMES\n\nA habit is rarely an isolated decision. It is often connected to cues, routines, rewards, surroundings, and repeated expectations. A person who wants to read more may benefit from placing a book within reach. Someone who wants fewer distractions may change the conditions that invite interruption.\n\nThis is why systems matter. Motivation can rise and fall, while a well-designed routine can make a useful action easier to repeat.\n\nLife lessons are not merely slogans. They become valuable when translated into small changes that can survive an ordinary day.\n\nCHAPTER 4 — WHAT THE FAILURES TAUGHT (LIVED EXPERIENCE)\n\nWalking through an Electrical and Electronics Engineering (EEE) curriculum while feeling pulled toward software, artificial intelligence, and independent research taught a vital lesson: academic friction is diagnostic feedback, not a verdict on potential. Every failed circuit prototype, tough semester exam, or broken local model deployment exposed a gap in understanding—and forced the discipline of self-teaching, questioning cognitive illusions, and building personal systems that work regardless of external labels.\n\nLesson: Setbacks in exams, circuits, or early prototypes are diagnostic feedback rather than verdicts on your capability.\n\nReflection:\n- What repeated situation produces a repeated result?\n- Which assumption have you not examined recently?\n- What could you change in your surroundings to make a good choice easier?\n\nPRACTICE — THE WEEKLY OBSERVATION LOG\nChoose one recurring pattern. For seven days, record its trigger, your response, and what happened afterward. At the end, look for a condition you can adjust.\n\nKEY TAKEAWAY: Wisdom grows when observation becomes honest, assumptions become testable, and lessons become practical changes.",
+  "tags": [
+    "Life Lessons",
+    "Wisdom",
+    "Growth"
+  ],
+  "mediaFile": "",
+  "isDefault": true,
+  "createdAt": "2026-12-13T17:07:32Z",
+  "updatedAt": "2026-12-13T17:07:32Z"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "wonder",
+  "order": 6,
+  "cropKey": "wonder",
+  "coverUrl": "https://xdtxsjyqrnqbpmbfayab.supabase.co/storage/v1/object/public/archive-covers/books/wonder.jpg",
+  "palette": [
+    "#17224D",
+    "#F4F2ED",
+    "#E5B84B"
+  ],
+  "title": "Atlas of Small Miracles",
+  "romaji": "CHAPTER 06 / WONDER",
+  "kanji": "",
+  "year": 1971,
+  "decade": "1970s",
+  "genre": "Wonder",
+  "minutes": 112,
+  "synopsis": "Wonder begins when familiar things become questions again. Curiosity helps people notice complexity, tolerate uncertainty, and keep learning.",
+  "body": "Central idea: Wonder begins when familiar things become questions again. Curiosity helps people notice complexity, tolerate uncertainty, and keep learning.\n\nCHAPTER 1 — THE WORLD IS LARGER THAN FIRST IMPRESSIONS\n\nThe mind is designed to interpret information quickly. This is useful, but quick interpretation can make the familiar seem simpler than it really is.\n\nA tree becomes background scenery until someone notices its structure. The night sky becomes decoration until someone asks how stars form. A conversation becomes ordinary until someone wonders what experiences shaped another person’s point of view.\n\nWonder interrupts automatic perception. It invites a second look.\n\nLesson: The ordinary is not necessarily simple; sometimes it is merely familiar.\n\nCHAPTER 2 — CURIOSITY BEFORE CERTAINTY\n\nUncertainty can feel uncomfortable. People may rush to an explanation because a definite answer feels safer than an open question. Yet curiosity often begins by allowing a question to remain unanswered long enough to investigate it.\n\nA useful habit is to separate observation from explanation. “The light changed” is an observation. “The room feels different because the day is ending” is an interpretation. Both may be useful, but they are not the same kind of statement.\n\nThis distinction supports science, thoughtful conversation, and everyday decision-making.\n\nLesson: A good question can be more useful than a quick answer.\n\nCHAPTER 3 — WONDER IN A TECHNOLOGICAL AGE\n\nTechnology can make information easier to reach, but access is not the same as understanding. Artificial intelligence, for example, can assist with explanation, summarization, and creative exploration. It can also produce errors or confident-sounding claims that need checking.\n\nThe best use of a tool is not to surrender curiosity to it. It is to use the tool to ask better questions, compare explanations, and explore ideas while retaining human judgment.\n\nLocal AI systems also raise interesting questions about privacy, efficiency, and access. Running some models directly on a personal device can reduce dependence on remote services, though performance and capability vary with the hardware and model.\n\nLesson: Let technology extend inquiry, not replace it.\n\nCHAPTER 4 — SMALL THINGS NOTICED & COSMIC SCALES (LIVED EXPERIENCE)\n\nWonder often strikes at two extremes simultaneously: noticing a subtle, unspoken expression on a stranger’s face during a routine commute, and hours later reading about subatomic particle collisions, quantum superposition, and the geometry of string theory. Observing the overlooked details of everyday life alongside the invisible laws of nuclear physics proved that astonishment does not require leaving the room—it only requires refusing to stop asking why.\n\nLesson: Wonder thrives at both ends of scale—from subtle human expressions on a crowded street to the invisible vibrations of subatomic particles.\n\nReflection:\n- What familiar thing have you stopped noticing?\n- Which belief would benefit from a closer look?\n- How do you check whether an explanation is reliable?\n\nPRACTICE — FIVE WHY-NOT QUESTIONS\nChoose an ordinary object, event, or idea. Ask five questions about how it works, why it exists, or what assumptions you make about it. Research one question using reliable sources.\n\nKEY TAKEAWAY: Wonder is disciplined curiosity: the willingness to look again, ask carefully, and remain open to evidence.",
+  "tags": [
+    "Wonder",
+    "Curiosity",
+    "Awe"
+  ],
+  "mediaFile": "",
+  "isDefault": true,
+  "createdAt": "2026-12-13T17:07:32Z",
+  "updatedAt": "2026-12-13T17:07:32Z"
+}

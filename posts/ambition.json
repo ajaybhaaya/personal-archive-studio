@@ -1,0 +1,29 @@
+{
+  "id": "ambition",
+  "order": 10,
+  "cropKey": "ambition",
+  "coverUrl": "https://xdtxsjyqrnqbpmbfayab.supabase.co/storage/v1/object/public/archive-covers/books/ambition.jpg",
+  "palette": [
+    "#1F3FB0",
+    "#F4F2ED",
+    "#C93B3B"
+  ],
+  "title": "Climbing Glass",
+  "romaji": "CHAPTER 10 / AMBITION",
+  "kanji": "",
+  "year": 1981,
+  "decade": "1980s",
+  "genre": "Ambition",
+  "minutes": 99,
+  "synopsis": "Ambition can provide direction and energy, but it becomes healthier when people understand what they are pursuing and separate meaningful goals from borrowed definitions of success.",
+  "body": "Central idea: Ambition can provide direction and energy, but it becomes healthier when people understand what they are pursuing and separate meaningful goals from borrowed definitions of success.\n\nCHAPTER 1 — ASK WHAT SUCCESS MEANS\n\nPeople pursue achievement for different reasons. A goal may offer learning, financial stability, meaningful work, recognition, social respect, or access to new opportunities. These motives can overlap.\n\nThe difficulty begins when a person follows a goal without examining why it matters. A prestigious destination may look attractive because of its reputation, while the daily work required to reach it may not match the person’s interests or values.\n\nA useful decision asks not only “Can I reach this?” but also “What do I hope this will give me, and is this the right path toward it?”\n\nLesson: A goal becomes clearer when its underlying motive is named.\n\nCHAPTER 2 — STATUS, PURPOSE, AND COMPARISON\n\nRecognition can be motivating, but status is an unstable foundation for self-worth. There will almost always be someone with a higher title, larger audience, greater income, or more visible achievement.\n\nComparison can provide information when used carefully. It becomes harmful when another person’s progress is treated as proof of one’s own inadequacy.\n\nPurpose offers a steadier measure. It asks whether the work is developing ability, contributing something worthwhile, or moving life toward a chosen direction.\n\nLesson: Let comparison inform your strategy, not define your value.\n\nCHAPTER 3 — BUILDING WITHOUT BURNING OUT\n\nLong-term ambition requires systems: learning plans, realistic milestones, feedback, rest, and the ability to revise a strategy. A person who treats every day as a final examination may struggle to sustain effort.\n\nAmbition should also remain adaptable. New evidence can reveal that a goal needs a different route or that another goal is more meaningful. Changing direction after thoughtful evaluation is not automatically failure.\n\nLesson: Persistence means commitment to meaningful progress, not stubborn loyalty to an outdated plan.\n\nCHAPTER 4 — TURNING CONSTRAINTS INTO FUEL (LIVED EXPERIENCE)\n\nWorking on a standard CPU laptop without high-end cloud budgets never slowed down the urge to build—from local AI bridges and Chrome extensions to interactive 3D bookshelves, full-stack platforms, and indie games. Every hardware constraint became a design puzzle rather than an excuse, proving that authentic ambition is measured not by the tools you wait to afford, but by what you ship with what you already have.\n\nLesson: True ambition is demonstrated through relentless building—turning hardware constraints into creative fuel rather than excuses.\n\nReflection:\n- What need sits beneath your biggest goal?\n- Would you still value the work if nobody praised it?\n- What evidence would make you revise your plan?\n\nPRACTICE — THE AMBITION AUDIT\nFor one goal, write:\n- The result you want.\n- The reason it matters.\n- The skills it requires.\n- The costs and trade-offs.\n- One realistic milestone.\n- A condition under which you would reconsider the route.\n\nKEY TAKEAWAY: Ambition is most useful when it serves a considered purpose rather than an endless contest for approval.",
+  "tags": [
+    "Ambition",
+    "Drive",
+    "Horizon"
+  ],
+  "mediaFile": "",
+  "isDefault": true,
+  "createdAt": "2026-12-13T17:07:32Z",
+  "updatedAt": "2026-12-13T17:07:32Z"
+}
