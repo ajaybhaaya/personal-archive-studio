@@ -15,9 +15,6 @@
   var LEDGE_Y = 669;
   var SPINE_PITCH = 18.3; // 17.4px width + 0.9px gap
 
-  var AVATAR_URL =
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80';
-
   // 12 Curated Illustrated Audio Discs — each with its own distinct vision & color
   var ILLUSTRATED_ALBUMS = [
     {
@@ -996,27 +993,10 @@
   }
 
   // =========================================================================
-  // Backend /api/media Integration (Assign, Upload, Record)
+  // Local Media Library State
   // =========================================================================
   function fetchMediaLibrary() {
-    if (window.location.protocol === 'file:') return Promise.resolve();
-    return fetch('/api/media')
-      .then(function (res) {
-        var ct = res.headers.get('content-type') || '';
-        if (!res.ok || ct.indexOf('application/json') === -1) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        state.mediaLibrary = {
-          audio: Array.isArray(data.audio) ? data.audio : [],
-          video: Array.isArray(data.video) ? data.video : [],
-          assignments: data.assignments || {}
-        };
-        renderMediaList();
-      })
-      .catch(function () {
-        // Offline or server not running — gracefully keep empty library
-      });
+    return Promise.resolve();
   }
 
   function assignMediaToCurrent(mediaUrl, mediaType) {
