@@ -174,16 +174,16 @@
       const k = activePost.cropKey || activePost.id;
       if (!coverKey || k === coverKey) {
         const artCanvas = detailEl.querySelector('.detail-art-canvas');
-        if (artCanvas) renderCoverCanvas(artCanvas, activePost, false);
+        if (artCanvas) renderCoverCanvas(artCanvas, activePost, false, true);
       }
     }
   }
 
   function loadCoverImage(coverKey, url) {
-    if (sheetImages[coverKey]) return sheetImages[coverKey];
     const localUrl = BOOK_COVERS[coverKey] || '';
     const src = url || localUrl;
     if (!src) return null;
+    if (sheetImages[src]) return sheetImages[src];
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
@@ -195,7 +195,7 @@
       }
     };
     img.src = src;
-    sheetImages[coverKey] = img;
+    sheetImages[src] = img;
     return img;
   }
 
@@ -205,17 +205,17 @@
     });
   }
 
-  function renderCoverCanvas(canvas, post, isSpine = false) {
-    const w = canvas.width || (isSpine ? 76 : 352);
-    const h = canvas.height || 544;
-    if (!canvas.width) canvas.width = w;
-    if (!canvas.height) canvas.height = h;
+  function renderCoverCanvas(canvas, post, isSpine = false, hiRes = false) {
+    const w = hiRes ? 550 : (isSpine ? 76 : 352);
+    const h = hiRes ? 850 : 544;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const coverKey = post.cropKey || post.id;
-    const coverUrl = BOOK_COVERS[coverKey] || post.coverUrl;
-    const img = sheetImages[coverKey] || (coverUrl ? loadCoverImage(coverKey, coverUrl) : null);
+    const coverUrl = post.coverUrl || BOOK_COVERS[coverKey];
+    const img = coverUrl ? (sheetImages[coverUrl] || loadCoverImage(coverKey, coverUrl)) : null;
 
     const [bg, fg, accent] = post.palette || ['#1D2B44', '#EDEBE6', '#1F3FB0'];
 
@@ -823,7 +823,7 @@
       </div>
     `;
     const artCanvas = rightEl.querySelector('.detail-art-canvas');
-    renderCoverCanvas(artCanvas, activePost, false);
+    renderCoverCanvas(artCanvas, activePost, false, true);
 
     if (isEditMode && !canEditArchive()) {
       isEditMode = false;
