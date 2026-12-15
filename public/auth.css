@@ -391,7 +391,7 @@ body[data-auth="pending"] .section-switcher {
   border-radius: 4px;
 }
 
-@media (max-width: 870px) {
+@media (max-width: 1024px) {
   .auth-switch-container {
     min-height: 760px;
     height: auto;
@@ -463,6 +463,13 @@ body[data-auth="pending"] .section-switcher {
 }
 
 @media (max-width: 570px) {
+  .auth-switch-container {
+    min-height: auto;
+    height: auto;
+  }
+  .auth-panels-container {
+    grid-template-rows: auto 1fr auto;
+  }
   .auth-switch-form {
     padding: 0 1.4rem;
   }
