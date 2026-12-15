@@ -238,6 +238,18 @@
   touch-action: pan-y;
 }
 
+.books-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: min(92%, 1400px);
+  height: 38px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(20, 20, 20, .22) 0%, rgba(20, 20, 20, 0) 70%);
+  pointer-events: none;
+}
+
 .books-shelf {
   position: relative;
   width: 0;
@@ -274,7 +286,6 @@
   backface-visibility: hidden;
   overflow: hidden;
   background: #1b1a17;
-  box-shadow: 0 20px 42px rgba(20, 20, 20, .2);
 }
 
 .vhs-spine {
