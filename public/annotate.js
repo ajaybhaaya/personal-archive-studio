@@ -546,10 +546,39 @@
     window.addEventListener('resize', updateHighlight);
   }
 
+  function isAdminUser() {
+    return Boolean(window.ArchiveAuth && window.ArchiveAuth.isAdmin && window.ArchiveAuth.isAdmin() && window.ArchiveAuth.getUser && window.ArchiveAuth.getUser());
+  }
+
+  function teardownUI() {
+    isOpen = false;
+    dragMoveEnabled = false;
+    selectedEl = null;
+    selectedSelector = '';
+    if (triggerEl) { triggerEl.remove(); triggerEl = null; }
+    if (panelEl) { panelEl.remove(); panelEl = null; }
+    if (highlightEl) { highlightEl.remove(); highlightEl = null; }
+    pinLayerEls.forEach(function (p) { p.remove(); });
+    pinLayerEls = [];
+    bodyEl = null;
+    statusEl = null;
+  }
+
+  function syncAuthAccess() {
+    if (isAdminUser()) {
+      if (!triggerEl) {
+        loadState();
+        buildUI();
+        setTimeout(applyAllSavedEdits, 200);
+      }
+    } else {
+      teardownUI();
+    }
+  }
+
   function init() {
-    loadState();
-    buildUI();
-    setTimeout(applyAllSavedEdits, 200);
+    syncAuthAccess();
+    window.addEventListener('archive:auth-changed', syncAuthAccess);
   }
 
   if (document.readyState === 'loading') {

@@ -1,8 +1,23 @@
 /* Visual Annotation & Live Customization Studio */
 
-body[data-auth="signed-out"] .ann-trigger,
-body[data-auth="pending"] .ann-trigger {
+.ann-trigger,
+.ann-panel,
+.ann-highlight-box,
+.ann-pin {
   display: none;
+}
+
+body[data-auth="signed-in"][data-role="admin"] .ann-trigger {
+  display: inline-flex;
+}
+
+body[data-auth="signed-in"][data-role="admin"] .ann-panel:not([hidden]) {
+  display: flex;
+}
+
+body[data-auth="signed-in"][data-role="admin"] .ann-highlight-box:not([hidden]),
+body[data-auth="signed-in"][data-role="admin"] .ann-pin {
+  display: flex;
 }
 
 .ann-trigger {

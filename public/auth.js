@@ -29,6 +29,7 @@
   }
 
   function notifyAuthChange() {
+    document.body.dataset.role = isAdmin() ? 'admin' : 'reader';
     window.dispatchEvent(new CustomEvent('archive:auth-changed', {
       detail: {
         user: currentUser,
