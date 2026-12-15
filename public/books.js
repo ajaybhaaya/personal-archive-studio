@@ -136,8 +136,8 @@
     let cached = coverCanvasCache[key];
     if (!cached) {
       cached = document.createElement('canvas');
-      cached.width = isSpine ? 96 : 320;
-      cached.height = isSpine ? 568 : 608;
+      cached.width = isSpine ? 76 : 352;
+      cached.height = 544;
       renderCoverCanvas(cached, post, isSpine);
       coverCanvasCache[key] = cached;
     }
@@ -159,22 +159,15 @@
       if (coverKey && k !== coverKey) return;
       const cCan = node.cover.querySelector('canvas');
       const slCan = node.spineL.querySelector('canvas');
-      const srCan = node.spineR.querySelector('canvas');
       if (cCan) {
         const srcC = buildCoverCanvas(node.post, false);
         const ctx = cCan.getContext('2d');
         if (ctx) ctx.drawImage(srcC, 0, 0);
       }
-      if (slCan || srCan) {
+      if (slCan) {
         const srcS = buildCoverCanvas(node.post, true);
-        if (slCan) {
-          const ctxL = slCan.getContext('2d');
-          if (ctxL) ctxL.drawImage(srcS, 0, 0);
-        }
-        if (srCan) {
-          const ctxR = srCan.getContext('2d');
-          if (ctxR) ctxR.drawImage(srcS, 0, 0);
-        }
+        const ctxL = slCan.getContext('2d');
+        if (ctxL) ctxL.drawImage(srcS, 0, 0);
       }
     });
     if (isDetailOpen && activePost && detailEl) {
@@ -213,8 +206,8 @@
   }
 
   function renderCoverCanvas(canvas, post, isSpine = false) {
-    const w = canvas.width || (isSpine ? 96 : 320);
-    const h = canvas.height || (isSpine ? 568 : 608);
+    const w = canvas.width || (isSpine ? 76 : 352);
+    const h = canvas.height || 544;
     if (!canvas.width) canvas.width = w;
     if (!canvas.height) canvas.height = h;
     const ctx = canvas.getContext('2d');
@@ -384,10 +377,10 @@
   function getShelfMetrics() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const H = vw <= 767 ? Math.min(vw * 0.6, vh * 0.4) : Math.min(vh * 0.46, vw * 0.31);
-    const ws = (H * 142) / 840;
-    const d = (H * 474) / 900;
-    const gap = H * 0.03;
+    const H = vw <= 767 ? Math.min(vw * 0.56, vh * 0.4) : Math.min(vh * 0.46, vw * 0.28);
+    const ws = (H * 12) / 85;
+    const d = (H * 55) / 85;
+    const gap = H * 0.035;
     return { H, ws, d, gap };
   }
 
@@ -463,10 +456,12 @@
 
         const spineR = document.createElement('div');
         spineR.className = 'vhs-spine-r';
-        spineR.appendChild(buildCoverCanvas(post, true));
         const spineShadeR = document.createElement('div');
         spineShadeR.className = 'vhs-shade';
         spineR.appendChild(spineShadeR);
+
+        const pagesTop = document.createElement('div');
+        pagesTop.className = 'vhs-pages-top';
 
         const back = document.createElement('div');
         back.className = 'vhs-back';
@@ -475,6 +470,7 @@
         tilt.appendChild(cover);
         tilt.appendChild(spineL);
         tilt.appendChild(spineR);
+        tilt.appendChild(pagesTop);
         tilt.appendChild(back);
         vhs.appendChild(tilt);
 

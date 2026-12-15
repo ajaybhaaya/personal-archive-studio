@@ -8,10 +8,10 @@
   --cobalt: #1F3FB0;
   --rule: rgba(20, 20, 20, .9);
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --H: min(46vh, 31vw);
-  --ws: calc(var(--H) * 142 / 840);
-  --d: calc(var(--H) * 474 / 900);
-  --gap: calc(var(--H) * 0.03);
+  --H: min(46vh, 28vw);
+  --ws: calc(var(--H) * 12 / 85);
+  --d: calc(var(--H) * 55 / 85);
+  --gap: calc(var(--H) * 0.035);
 
   background: var(--paper);
   color: var(--ink);
@@ -22,7 +22,7 @@
 
 @media (max-width: 767px) {
   #section-books {
-    --H: min(60vw, 40svh);
+    --H: min(56vw, 40svh);
   }
 }
 
@@ -279,6 +279,19 @@
   background: #1b1a17;
 }
 
+/* Subtle paperback spine hinge groove on front cover */
+.vhs-cover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .28) 0%, rgba(255, 255, 255, .14) 45%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .vhs-spine {
   position: absolute;
   top: 0;
@@ -291,16 +304,45 @@
   background: #171614;
 }
 
+/* Fore-edge paper page-block on the right side of the book */
 .vhs-spine-r {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: calc((var(--d) - var(--ws)) / 2);
-  width: var(--ws);
-  height: var(--H);
-  transform: rotateY(90deg) translateZ(calc(var(--d) / 2));
+  width: calc(var(--ws) - 2px);
+  height: calc(var(--H) - 4px);
+  transform: rotateY(90deg) translateZ(calc(var(--d) / 2 - 1px));
   backface-visibility: hidden;
   overflow: hidden;
-  background: #171614;
+  background: repeating-linear-gradient(
+    90deg,
+    #EFECE2 0px,
+    #EFECE2 2px,
+    #DDD8CA 2px,
+    #DDD8CA 3px
+  );
+  border-top: 1px solid rgba(20, 20, 20, .12);
+  border-bottom: 1px solid rgba(20, 20, 20, .12);
+}
+
+/* Top page-block edge of the book */
+.vhs-pages-top {
+  position: absolute;
+  top: calc(var(--ws) / -2);
+  left: 1px;
+  width: calc(var(--d) - 2px);
+  height: var(--ws);
+  transform: rotateX(90deg);
+  backface-visibility: hidden;
+  background: repeating-linear-gradient(
+    0deg,
+    #F2EFE6 0px,
+    #F2EFE6 2px,
+    #DFDAD0 2px,
+    #DFDAD0 3px
+  );
+  border-left: 2px solid rgba(20, 20, 20, .18);
+  pointer-events: none;
 }
 
 .vhs-back {
@@ -750,7 +792,7 @@
 .detail-art-frame {
   position: relative;
   width: min(290px, 78%);
-  aspect-ratio: 474 / 900;
+  aspect-ratio: 55 / 85;
   box-shadow: 0 24px 56px rgba(0, 0, 0, .52);
   overflow: hidden;
   background: #22201c;
