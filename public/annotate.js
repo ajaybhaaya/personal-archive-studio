@@ -2,6 +2,7 @@
   'use strict';
 
   var STORAGE_KEY = 'personal_archive_annotations_v1';
+  var POS_STORAGE_KEY = 'personal_archive_annotate_pos_v1';
   var isOpen = false;
   var mode = 'inspect'; // 'inspect' | 'pin'
   var dragMoveEnabled = false;
@@ -393,9 +394,50 @@
     triggerEl.type = 'button';
     triggerEl.className = 'ann-trigger';
     triggerEl.id = 'annotate-trigger';
-    triggerEl.setAttribute('aria-label', 'Open Annotation Studio');
+    triggerEl.setAttribute('aria-label', 'Open Annotation Studio (Right-click and drag to move)');
+    triggerEl.title = 'Click to open · Right-click & drag to move';
     triggerEl.innerHTML = '<span class="ann-trigger-dot" aria-hidden="true"></span><span>ANNOTATE</span>';
+    try {
+      var savedPos = JSON.parse(localStorage.getItem(POS_STORAGE_KEY) || 'null');
+      if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+        triggerEl.style.left = Math.max(8, Math.min(window.innerWidth - 110, savedPos.left)) + 'px';
+        triggerEl.style.top = Math.max(8, Math.min(window.innerHeight - 44, savedPos.top)) + 'px';
+        triggerEl.style.right = 'auto';
+        triggerEl.style.bottom = 'auto';
+      }
+    } catch (_) {}
     document.body.appendChild(triggerEl);
+
+    var btnDrag = null;
+    triggerEl.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    triggerEl.addEventListener('pointerdown', function (e) {
+      if (e.button !== 2) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var r = triggerEl.getBoundingClientRect();
+      btnDrag = { startX: e.clientX, startY: e.clientY, origLeft: r.left, origTop: r.top };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!btnDrag || !triggerEl) return;
+      var nx = Math.max(8, Math.min(window.innerWidth - triggerEl.offsetWidth - 8, btnDrag.origLeft + (e.clientX - btnDrag.startX)));
+      var ny = Math.max(8, Math.min(window.innerHeight - triggerEl.offsetHeight - 8, btnDrag.origTop + (e.clientY - btnDrag.startY)));
+      triggerEl.style.left = Math.round(nx) + 'px';
+      triggerEl.style.top = Math.round(ny) + 'px';
+      triggerEl.style.right = 'auto';
+      triggerEl.style.bottom = 'auto';
+    });
+    window.addEventListener('pointerup', function () {
+      if (!btnDrag || !triggerEl) return;
+      btnDrag = null;
+      try {
+        localStorage.setItem(POS_STORAGE_KEY, JSON.stringify({
+          left: parseInt(triggerEl.style.left, 10) || 0,
+          top: parseInt(triggerEl.style.top, 10) || 0
+        }));
+      } catch (_) {}
+    });
 
     panelEl = document.createElement('aside');
     panelEl.className = 'ann-panel';
@@ -547,7 +589,11 @@
   }
 
   function isAdminUser() {
-    return Boolean(window.ArchiveAuth && window.ArchiveAuth.isAdmin && window.ArchiveAuth.isAdmin() && window.ArchiveAuth.getUser && window.ArchiveAuth.getUser());
+    var auth = window.ArchiveAuth;
+    if (!auth || !auth.getUser || !auth.getProfile || !auth.isAdmin) return false;
+    var user = auth.getUser();
+    var profile = auth.getProfile();
+    return Boolean(user && profile && profile.role === 'admin' && auth.isAdmin());
   }
 
   function teardownUI() {
