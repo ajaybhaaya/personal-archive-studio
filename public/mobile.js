@@ -740,6 +740,8 @@
     syncBottomNavActive();
     window.addEventListener('hashchange', function () { syncBottomNavActive(); });
     window.addEventListener('archive:section-changed', function (e) {
+      var homeEl = document.getElementById('section-home');
+      if (homeEl && !homeEl.querySelector('#mobile-home-shell')) buildMobileHome(homeEl);
       syncBottomNavActive(e && e.detail ? e.detail.section : undefined);
     });
     window.addEventListener('archive:dashboard-closed', function () { syncBottomNavActive(); });

@@ -26,7 +26,9 @@
   function buildDOM(container) {
     rootEl = container;
     container.setAttribute('data-theme', themeMode);
-    container.innerHTML = [
+    if (container.querySelector('.home-hero')) return;
+    var existingMob = container.querySelector('#mobile-home-shell');
+    var html = [
       '<div class="home-top-right">',
       '  <button type="button" class="home-theme-btn" id="home-theme-toggle" aria-label="Toggle dark and light mode">',
       '    <span class="home-theme-icon" aria-hidden="true">&#9790;</span>',
@@ -106,6 +108,8 @@
       '  </div>',
       '</article>'
     ].join('\n');
+    container.insertAdjacentHTML('beforeend', html);
+    if (existingMob) container.appendChild(existingMob);
 
     var heroEl = container.querySelector('.home-hero');
     if (window.mountInkRidges && heroEl) {
