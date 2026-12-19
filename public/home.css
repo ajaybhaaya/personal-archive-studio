@@ -8,7 +8,7 @@
   --home-fg: #141414;
   --home-muted: rgba(20, 20, 20, 0.64);
   --home-border: rgba(20, 20, 20, 0.16);
-  --home-card: rgba(255, 255, 255, 0.56);
+  --home-card: rgba(255, 255, 255, 0.86);
 
   position: fixed;
   inset: 0;
@@ -16,6 +16,7 @@
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   background: var(--home-bg);
   color: var(--home-fg);
   font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -28,7 +29,7 @@
   --home-fg: #edebe6;
   --home-muted: rgba(237, 235, 230, 0.64);
   --home-border: rgba(237, 235, 230, 0.18);
-  --home-card: rgba(255, 255, 255, 0.04);
+  --home-card: rgba(26, 27, 32, 0.86);
 }
 
 #section-home * {
@@ -41,6 +42,7 @@
   height: 84svh;
   min-height: 540px;
   overflow: hidden;
+  contain: layout paint style;
 }
 
 .home-hero-inner {
@@ -75,8 +77,6 @@
   border-radius: 999px;
   border: 1px solid var(--home-border);
   background: var(--home-card);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   color: var(--home-fg);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
@@ -142,8 +142,6 @@
   border-radius: 999px;
   border: 1px solid var(--home-border);
   background: var(--home-card);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   color: var(--home-fg);
   padding: 9px 18px;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
@@ -177,6 +175,7 @@
   max-width: 780px;
   margin: 0 auto;
   padding: 96px 32px 120px;
+  contain: layout style;
 }
 
 .home-story-kicker {

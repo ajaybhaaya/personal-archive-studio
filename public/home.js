@@ -104,7 +104,8 @@
         clouds: 0.57,
         birds: 8,
         birdsEvery: 8.6,
-        grain: 0.49
+        grain: 0.49,
+        dprCap: 1
       });
     }
 

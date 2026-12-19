@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 DIST = PUBLIC / "dist"
 
-CSS_FILES = ["home.css", "books.css", "records.css", "auth.css", "dashboard.css", "annotate.css"]
-JS_FILES = ["auth.js", "dashboard.js", "ink-ridges.js", "home.js", "books.js", "records.js", "app.js", "annotate.js"]
+CSS_FILES = ["home.css", "books.css", "records.css", "auth.css", "dashboard.css", "annotate.css", "mobile.css"]
+JS_FILES = ["device-scanner.js", "auth.js", "dashboard.js", "ink-ridges.js", "home.js", "books.js", "records.js", "mobile.js", "app.js", "annotate.js"]
 
 
 def minify_css(css: str) -> str:

@@ -179,7 +179,7 @@
 
     var canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0;';
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0;transform:translateZ(0);will-change:transform;';
     container.insertBefore(canvas, container.firstChild);
 
     var gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
@@ -341,7 +341,8 @@
       var aspect = canvas.width / Math.max(1, canvas.height);
       var isPortrait = aspect < 0.85;
       var effAspect = isPortrait ? Math.max(aspect, 0.72) : aspect;
-      var drop = reduced || o.scrollDepth <= 0 ? 0 : scrollDrop(-container.getBoundingClientRect().top, container.clientHeight, o.scrollDepth);
+      var scrolledPx = o.scrollContainer ? o.scrollContainer.scrollTop : (window.scrollY || 0);
+      var drop = reduced || o.scrollDepth <= 0 ? 0 : scrollDrop(scrolledPx, cachedHeight || container.clientHeight || 600, o.scrollDepth);
       var ridgeOpts = { n: n, horizon: o.horizon, seed: o.seed, aspect: effAspect, shift: [ptr.x, ptr.y], drop: drop };
 
       if (!flight && !reduced && visible && p >= 1 && o.birds > 0 && now >= nextFlightAt) {
@@ -369,8 +370,8 @@
       gl.uniform1f(loc.uGrain, o.grain);
       gl.uniform1i(loc.uLayers, ridges.length);
 
-      var layerData = new Float32Array(MAX_LAYERS * 4);
-      var paintData = new Float32Array(MAX_LAYERS);
+      layerData.fill(0);
+      paintData.fill(0);
       ridges.forEach(function (l, idx) {
         layerData.set([l.base, l.amp, l.freq, l.ink], idx * 4);
         paintData[idx] = inkCurve(paintAt(p, idx, n));
@@ -392,7 +393,7 @@
       gl.uniform1f(loc.uGlow, clamp01(o.glow));
       gl.uniform1f(loc.uHorizonY, layerAt(0, n, o.horizon).base);
 
-      var birdData = new Float32Array(8 * 4);
+      birdData.fill(0);
       flock.birds.slice(0, 8).forEach(function (b, idx) { birdData.set([b.x, b.y, b.size, b.flap], idx * 4); });
       gl.uniform1i(loc.uBirdCount, Math.min(8, flock.birds.length));
       gl.uniform4fv(loc.uBird, birdData);
@@ -417,9 +418,15 @@
       }
     }
 
+    var cachedHeight = container.clientHeight || 600;
+    var layerData = new Float32Array(MAX_LAYERS * 4);
+    var paintData = new Float32Array(MAX_LAYERS);
+    var birdData = new Float32Array(8 * 4);
+
     var resizeObs = new ResizeObserver(function (entries) {
       var r = entries[0] && entries[0].contentRect;
       if (!r || r.width <= 0 || r.height <= 0) return;
+      cachedHeight = r.height;
       sizeCanvas(r);
       kick();
     });

@@ -1074,3 +1074,97 @@
   border-color: rgba(20, 20, 20, 0.22);
   background: #E6E1D6;
 }
+
+/* Mobile Stitch-style Books Controls (← READ BOOK →) */
+.books-mobile-controls {
+  display: none;
+}
+
+body[data-device="mobile"] .books-mobile-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  z-index: 20;
+}
+
+body[data-device="mobile"] .books-top-left .books-back-btn,
+body[data-device="mobile"] .books-mob-shelf-label {
+  display: none !important;
+}
+
+body[data-device="mobile"] .books-topbar {
+  justify-content: center;
+  padding: 18px 16px 8px;
+}
+
+body[data-device="mobile"] .books-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  text-align: center;
+}
+
+body[data-device="mobile"] .books-logo .books-logo-en {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #141414;
+  text-transform: uppercase;
+}
+
+body[data-device="mobile"] .books-arrow {
+  display: none;
+}
+
+.books-mob-arrow {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 20, 20, 0.22);
+  background: #F4F2ED;
+  color: #141414;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.books-mob-read-btn {
+  appearance: none;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  background: #141414;
+  color: #F4F2ED;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+body[data-device="mobile"] .books-new-btn {
+  display: none !important;
+}
+
+.books-mob-shelf-label {
+  display: none;
+}
+
+body[data-device="mobile"] .books-mob-shelf-label {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  text-align: center;
+}

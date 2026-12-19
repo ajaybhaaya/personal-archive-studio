@@ -248,11 +248,6 @@
       ctx.fillStyle = accent;
       ctx.fillRect(0, 0, w, 26);
 
-      ctx.fillStyle = '#EDEBE6';
-      ctx.font = '600 16px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(post.year), w / 2, h - 38);
-
       ctx.save();
       ctx.translate(w / 2, h / 2);
       ctx.rotate(-Math.PI / 2);
@@ -281,11 +276,6 @@
       ctx.fillStyle = accent;
       ctx.fillRect(0, 0, w, 26);
 
-      ctx.fillStyle = fg;
-      ctx.font = '600 18px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(post.year), w / 2, h - 42);
-
       ctx.save();
       ctx.translate(w / 2, h / 2);
       ctx.rotate(-Math.PI / 2);
@@ -309,7 +299,7 @@
     ctx.font = '500 17px "JetBrains Mono", monospace';
     ctx.fillStyle = fg;
     ctx.textAlign = 'left';
-    ctx.fillText(`VASARI // ${post.year}`, 28, 64);
+    ctx.fillText('ARCHIVE', 28, 64);
     ctx.textAlign = 'right';
     ctx.fillText(`${post.minutes} MIN`, w - 28, 64);
 
@@ -423,7 +413,7 @@
         vhs.dataset.idx = String(idx);
         vhs.setAttribute('role', 'button');
         vhs.setAttribute('tabindex', '-1');
-        vhs.setAttribute('aria-label', `${post.title}, ${post.year}, ${post.genre}`);
+        vhs.setAttribute('aria-label', `${post.title}, ${post.genre}`);
         vhs.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -534,7 +524,7 @@
         .map((t) => `<span class="books-tag-pill">${escapeHtml(t)}</span>`)
         .join('');
       captionEl.innerHTML = `
-        <span class="mask-line books-cap-sub"><span>${escapeHtml(post.year)} · ${escapeHtml(post.romaji || '')} · ${escapeHtml(post.genre)}</span></span>
+        <span class="mask-line books-cap-sub"><span>${escapeHtml(post.romaji || '')} · ${escapeHtml(post.genre)}</span></span>
         <h2 class="mask-line books-cap-title"><span>${escapeHtml(post.title)}</span></h2>
         <span class="mask-line"><span class="books-cap-tags">${tagsHtml}</span></span>
       `;
@@ -702,6 +692,10 @@
     activeDecade = decade;
     filtered = decade === 'all' ? [...posts] : posts.filter((p) => p.decade === decade);
     if (filtered.length === 0) filtered = [...posts];
+    const mobShelfLbl = rootEl && rootEl.querySelector('#books-mob-shelf-label');
+    if (mobShelfLbl) {
+      mobShelfLbl.textContent = `BOOKSHELF · ${filtered.length} ${filtered.length === 1 ? 'VOLUME' : 'VOLUMES'}`;
+    }
 
     if (rootEl) {
       rootEl.querySelectorAll('.books-tab').forEach((btn) => {
@@ -722,6 +716,14 @@
     itemNodes.forEach((n) => {
       if (n.tilt) n.tilt.style.transform = '';
     });
+
+    if (window.ArchiveDevice && window.ArchiveDevice.isMobile && window.ArchiveDevice.isMobile() && !startInEdit && window.ArchiveMobile && window.ArchiveMobile.openBookReader) {
+      if (window.ArchiveDashboard && window.ArchiveDashboard.recordReadingHistory) {
+        window.ArchiveDashboard.recordReadingHistory(post);
+      }
+      window.ArchiveMobile.openBookReader(post);
+      return;
+    }
 
     const fromRect = sourceCoverEl ? sourceCoverEl.getBoundingClientRect() : null;
 
@@ -1089,7 +1091,7 @@
 
       <div class="d-mask"><div class="detail-subtitle">${escapeHtml(activePost.romaji || '')}</div></div>
       <div class="d-mask"><h2 class="detail-title">${escapeHtml(activePost.title)}</h2></div>
-      <div class="d-mask"><div class="detail-meta">${escapeHtml(activePost.year)} · ${escapeHtml(activePost.genre)} · ${escapeHtml(activePost.minutes)} MIN</div></div>
+      <div class="d-mask"><div class="detail-meta">${escapeHtml(activePost.genre)} · ${escapeHtml(activePost.minutes)} MIN</div></div>
       ${tagsHtml ? `<div class="d-mask"><div class="detail-tags">${tagsHtml}</div></div>` : ''}
       <div class="detail-body">${paragraphs}</div>
       <div class="d-mask"><div class="detail-credit">${escapeHtml(activePost.credit || '')}</div></div>
@@ -1319,7 +1321,7 @@
     fetchMediaCatalog().then(() => {
       const blank = normalizePost(
         {
-          id: `vasari-${Date.now()}`,
+          id: `archive-${Date.now()}`,
           title: 'Untitled Archival Note',
           romaji: 'NEW ARCHIVE FOLIO',
           year: 1984,
@@ -1354,55 +1356,26 @@
           </div>
 
           <div class="books-logo" title="Reset to All">
-            <span class="books-logo-en">LEON VASARI</span>
+            <span class="books-logo-en">BOOKSHELF</span>
           </div>
 
-          <div class="books-top-right">
-            <div class="lbl">
-              <span>CAREER</span>
-              <span class="sub">1958–1989</span>
-            </div>
-          </div>
+          <div class="books-top-right"></div>
         </header>
 
-        <nav class="books-tabs-wrap" aria-label="Decade Filter">
-          <div class="books-tabs">
-            <button type="button" class="books-tab active" data-decade="all">
-              <span class="lbl"><span>ALL</span></span>
-            </button>
-            <button type="button" class="books-tab" data-decade="1950s">
-              <span class="lbl"><span>1950s</span></span>
-            </button>
-            <button type="button" class="books-tab" data-decade="1960s">
-              <span class="lbl"><span>1960s</span></span>
-            </button>
-            <button type="button" class="books-tab" data-decade="1970s">
-              <span class="lbl"><span>1970s</span></span>
-            </button>
-            <button type="button" class="books-tab" data-decade="1980s">
-              <span class="lbl"><span>1980s</span></span>
-            </button>
-            <div class="books-tab-ind"></div>
-          </div>
-        </nav>
-
         <main class="books-stage-wrap">
+          <div class="books-mob-shelf-label" id="books-mob-shelf-label">BOOKSHELF · 12 VOLUMES</div>
           <div class="books-stage">
             <button type="button" class="books-arrow prev" aria-label="Previous work">&#8592;</button>
             <div class="books-shelf"></div>
             <button type="button" class="books-arrow next" aria-label="Next work">&#8594;</button>
           </div>
           <div class="books-caption"></div>
+          <div class="books-mobile-controls" aria-label="Book Carousel Controls">
+            <button type="button" class="books-mob-arrow prev" aria-label="Previous book">&larr;</button>
+            <button type="button" class="books-mob-read-btn">READ BOOK</button>
+            <button type="button" class="books-mob-arrow next" aria-label="Next book">&rarr;</button>
+          </div>
         </main>
-
-        <footer class="books-footer">
-          <div class="lbl">
-            <span>ARCHIVE SHELF</span>
-          </div>
-          <div class="lbl books-footer-right">
-            <span>DRAG / SCROLL / CLICK</span>
-          </div>
-        </footer>
 
         <div class="books-cursor" aria-hidden="true">
           <span class="books-cursor-en">OPEN</span>
@@ -1449,6 +1422,19 @@
       target += 1;
       startLoop();
     });
+
+    const mobPrev = rootEl.querySelector('.books-mob-arrow.prev');
+    const mobNext = rootEl.querySelector('.books-mob-arrow.next');
+    const mobRead = rootEl.querySelector('.books-mob-read-btn');
+    if (mobPrev) mobPrev.addEventListener('click', () => { target -= 1; startLoop(); });
+    if (mobNext) mobNext.addEventListener('click', () => { target += 1; startLoop(); });
+    if (mobRead) {
+      mobRead.addEventListener('click', () => {
+        if (filtered.length === 0) return;
+        const centerNode = itemNodes.find((n) => n.el.classList.contains('is-center')) || itemNodes[Math.round(clamp(target, 0, itemNodes.length - 1))];
+        if (centerNode) openDetail(centerNode.post, centerNode.cover);
+      });
+    }
 
     detailEl.querySelector('.detail-backdrop').addEventListener('click', closeDetail);
 

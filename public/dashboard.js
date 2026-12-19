@@ -77,7 +77,6 @@
       '  <aside class="dash-sidebar">',
       '    <div>',
       '      <div class="dash-brand">',
-      '        <div class="dash-brand-kicker">PERSONAL ARCHIVE</div>',
       '        <div class="dash-brand-title">Member Studio</div>',
       '      </div>',
       '      <nav class="dash-nav" id="dash-nav"></nav>',
@@ -163,6 +162,15 @@
   }
 
   async function openDashboard(tab) {
+    if (window.ArchiveDevice && window.ArchiveDevice.isMobile && window.ArchiveDevice.isMobile() && window.ArchiveMobile && window.ArchiveMobile.openAccount) {
+      window.ArchiveMobile.openAccount();
+      syncDashboardData().then(function () {
+        if (window.ArchiveMobile && window.ArchiveMobile.refreshAccount) {
+          window.ArchiveMobile.refreshAccount();
+        }
+      });
+      return;
+    }
     if (!modalEl) return;
     activeTab = tab || 'account';
     modalEl.hidden = false;
@@ -173,6 +181,10 @@
 
   function closeDashboard() {
     if (modalEl) modalEl.hidden = true;
+    if (window.ArchiveMobile && window.ArchiveMobile.closeAccount) {
+      window.ArchiveMobile.closeAccount();
+    }
+    window.dispatchEvent(new CustomEvent('archive:dashboard-closed'));
   }
 
   async function handleLogout() {
@@ -280,8 +292,14 @@
         '<div class="dash-grid-2">',
         '  <div class="dash-card"><h3 class="dash-card-title">Reading History</h3><p class="dash-card-sub">Recently opened volumes.</p><div class="dash-list">' + histHtml + '</div></div>',
         '  <div class="dash-card"><h3 class="dash-card-title">Saved Contents</h3><p class="dash-card-sub">Your bookmarked stories &amp; audio.</p><div class="dash-list">' + savedHtml + '</div></div>',
+        '</div>',
+        '<div class="dash-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">',
+        '  <div><div class="dash-list-title">Session</div><div class="dash-list-sub">Sign out of your account on this device.</div></div>',
+        '  <button type="button" class="dash-btn is-danger" id="dash-account-logout">Log Out</button>',
         '</div>'
       ].join('');
+
+      contentEl.querySelector('#dash-account-logout').addEventListener('click', handleLogout);
 
       contentEl.querySelector('#dash-avatar-input').addEventListener('change', handleAvatarUpload);
       contentEl.querySelector('#dash-name-form').addEventListener('submit', handleSaveName);
@@ -630,7 +648,10 @@
     close: closeDashboard,
     recordReadingHistory: recordReadingHistory,
     toggleSaved: toggleSaved,
-    isSaved: isSaved
+    isSaved: isSaved,
+    getHistory: function () { return readingHistory.slice(); },
+    getSaved: function () { return savedContents.slice(); },
+    sync: syncDashboardData
   };
 
   if (document.readyState === 'loading') {

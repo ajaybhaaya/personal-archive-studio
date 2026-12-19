@@ -112,6 +112,7 @@
 
     activeKey = nextKey;
     updateSwitcherUI(nextKey);
+    window.dispatchEvent(new CustomEvent('archive:section-changed', { detail: { section: nextKey } }));
 
     if (updateHash && window.location.hash !== nextCfg.hash) {
       window.location.hash = nextCfg.hash;
@@ -143,6 +144,12 @@
       window.HomeSection?.mount?.(homeEl);
     } catch (err) {
       console.error('[app] Error mounting HomeSection:', err);
+    }
+
+    try {
+      window.ArchiveMobile?.mount?.();
+    } catch (err) {
+      console.error('[app] Error mounting ArchiveMobile:', err);
     }
 
     try {
