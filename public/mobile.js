@@ -130,8 +130,8 @@
     hideDownloadCards();
   });
 
-  var GH_RELEASE_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/tag/v1.0.0';
-  var GH_APK_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.0/personal-archive-studio.apk';
+  var GH_RELEASE_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/tag/v1.0.1';
+  var GH_APK_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.1/personal-archive-studio.apk';
 
   function renderAndroidDownloadMarkup(prefix) {
     if (isAppInstalled()) return '';
@@ -988,7 +988,7 @@
       '      <div class="mob-acct-drawer" id="mob-drw-plan" hidden>Active Membership · Full Archive Read Access</div>',
       '      <button type="button" class="mob-acct-row" data-mob-drawer="mob-drw-team"><span class="mob-acct-row-title">Editorial Team</span><span class="mob-acct-row-sub">Active</span></button>',
       '      <div class="mob-acct-drawer" id="mob-drw-team" hidden>Signed in as ' + escapeHtml(name) + ' (' + escapeHtml(email) + ')</div>',
-      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">v1.0.0</span></button>',
+      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">v1.0.1</span></button>',
       '      <button type="button" class="mob-acct-row" id="mob-copy-key"><span class="mob-acct-row-title">Studio Sync Key</span><span class="mob-acct-row-sub" id="mob-copy-key-lbl">' + escapeHtml(syncKey) + '</span></button>',
       '    </div>',
       '  </section>',
@@ -1106,7 +1106,7 @@
     var checkUpdateLbl = shell.querySelector('#mob-check-update-lbl');
     if (checkUpdateBtn && checkUpdateLbl) {
       checkUpdateBtn.addEventListener('click', async function () {
-        var currentVer = '1.0.0';
+        var currentVer = '1.0.1';
         checkUpdateLbl.textContent = 'Checking...';
         try {
           var res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
