@@ -79,6 +79,31 @@
       '      </div>',
       '    </div>',
       '  </div>',
+      '  <div class="home-card" id="home-app-dl-card" style="margin-top:28px;">',
+      '    <div>',
+      '      <p class="home-card-label" style="margin:0 0 6px;">GET THE APP</p>',
+      '      <h3 class="home-card-title" style="margin:0 0 8px;">Personal Archive Studio on Mobile</h3>',
+      '      <select id="home-dl-select" aria-label="Choose app version" style="padding:9px 12px;border-radius:10px;border:1px solid var(--home-border);background:var(--home-bg);color:var(--home-fg);font-family:inherit;font-size:13px;max-width:340px;width:100%;">',
+      '        <option value="web">Web App Shortcut (Browser / PWA)</option>',
+      '        <option value="native">Native Android App (APK from GitHub)</option>',
+      '      </select>',
+      '      <div id="home-dl-web" style="margin-top:12px;">',
+      '        <p class="home-card-desc" style="margin:0;">Stay on the browser version or add a lightweight shortcut to your device home screen via your browser menu.</p>',
+      '      </div>',
+      '      <div id="home-dl-native" hidden style="margin-top:12px;">',
+      '        <p class="home-card-desc" style="margin:0 0 8px;">Download the standalone Android APK from GitHub Releases:</p>',
+      '        <ol style="margin:0 0 12px 18px;padding:0;font-size:13px;line-height:1.6;color:var(--home-muted);">',
+      '          <li>Click <strong>Download APK</strong> below on your Android phone (or transfer the file).</li>',
+      '          <li>Open <code>personal-archive-studio.apk</code> and allow "Install unknown apps" if prompted.</li>',
+      '          <li>Tap <strong>Install</strong> to launch Personal Archive natively.</li>',
+      '        </ol>',
+      '        <div style="display:flex;flex-wrap:wrap;gap:10px;">',
+      '          <a class="home-btn-pill" href="https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.0/personal-archive-studio.apk" target="_blank" rel="noopener" style="text-decoration:none;">Download APK &rarr;</a>',
+      '          <a class="home-btn-pill" href="https://github.com/ajaybhaaya/personal-archive-studio/releases/tag/v1.0.0" target="_blank" rel="noopener" style="text-decoration:none;">GitHub Release</a>',
+      '        </div>',
+      '      </div>',
+      '    </div>',
+      '  </div>',
       '</article>'
     ].join('\n');
 
@@ -130,6 +155,17 @@
         if (ridgesCtrl && ridgesCtrl.setTheme) {
           ridgesCtrl.setTheme(getThemeColors(themeMode));
         }
+      });
+    }
+
+    var dlSelect = container.querySelector('#home-dl-select');
+    var dlWeb = container.querySelector('#home-dl-web');
+    var dlNative = container.querySelector('#home-dl-native');
+    if (dlSelect && dlWeb && dlNative) {
+      dlSelect.addEventListener('change', function () {
+        var isNative = dlSelect.value === 'native';
+        dlWeb.hidden = isNative;
+        dlNative.hidden = !isNative;
       });
     }
 

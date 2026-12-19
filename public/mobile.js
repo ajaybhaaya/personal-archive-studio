@@ -128,18 +128,38 @@
     hideDownloadCards();
   });
 
+  var GH_RELEASE_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/tag/v1.0.0';
+  var GH_APK_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.0/personal-archive-studio.apk';
+
   function renderAndroidDownloadMarkup(prefix) {
     if (isAppInstalled()) return '';
     return [
       '<div class="app-download-card">',
       '  <img class="app-download-icon" src="assets/app-icon-192.png?v=20261216n" alt="Personal Archive Studio Android App Icon" width="68" height="68" />',
       '  <div class="app-download-meta">',
-      '    <span class="mob-kicker">ANDROID MOBILE APPLICATION</span>',
-      '    <h3 class="app-download-title">Personal Archive Studio for Android</h3>',
-      '    <p class="app-download-desc">Install the dedicated mobile experience on your Android phone for instant full-screen reading and audio playback.</p>',
-      '    <div class="app-download-actions">',
-      '      <button type="button" class="mob-pill-btn is-primary" data-install-android="' + prefix + '">Install Android App</button>',
-      '      <button type="button" class="mob-pill-btn" data-download-apk="' + prefix + '">Download APK</button>',
+      '    <span class="mob-kicker">CHOOSE YOUR APP VERSION</span>',
+      '    <h3 class="app-download-title">Personal Archive Studio</h3>',
+      '    <select class="app-dl-select" id="app-dl-select-' + prefix + '" aria-label="Choose app version" style="width:100%;margin:6px 0 8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(20,20,20,0.2);background:#F4F2ED;color:#141414;font-family:inherit;font-size:12.5px;">',
+      '      <option value="web">Web App Shortcut (Browser / PWA)</option>',
+      '      <option value="native">Native Android App (APK from GitHub)</option>',
+      '    </select>',
+      '    <div id="app-dl-web-' + prefix + '">',
+      '      <p class="app-download-desc">Lightweight browser shortcut added to your home screen. Updates automatically with zero downloads.</p>',
+      '      <div class="app-download-actions">',
+      '        <button type="button" class="mob-pill-btn is-primary" data-install-android="' + prefix + '">Install Web App</button>',
+      '      </div>',
+      '    </div>',
+      '    <div id="app-dl-native-' + prefix + '" hidden>',
+      '      <p class="app-download-desc">Standalone Android APK hosted on GitHub Releases.</p>',
+      '      <ol style="margin:6px 0 10px 16px;padding:0;font-size:11.5px;line-height:1.5;opacity:0.82;">',
+      '        <li>Tap <strong>Download APK</strong> below.</li>',
+      '        <li>Open the downloaded <code>personal-archive-studio.apk</code>.</li>',
+      '        <li>Allow "Install unknown apps" if prompted &amp; tap <strong>Install</strong>.</li>',
+      '      </ol>',
+      '      <div class="app-download-actions">',
+      '        <a class="mob-pill-btn is-primary" href="' + GH_APK_URL + '" target="_blank" rel="noopener" style="text-decoration:none;">Download APK</a>',
+      '        <a class="mob-pill-btn" href="' + GH_RELEASE_URL + '" target="_blank" rel="noopener" style="text-decoration:none;">GitHub Release</a>',
+      '      </div>',
       '    </div>',
       '    <div class="app-download-status" id="android-dl-status-' + prefix + '"></div>',
       '  </div>',
@@ -150,7 +170,18 @@
   function bindDownloadButtons(root, prefix) {
     var statusEl = root.querySelector('#android-dl-status-' + prefix);
     var installBtn = root.querySelector('[data-install-android="' + prefix + '"]');
-    var apkBtn = root.querySelector('[data-download-apk="' + prefix + '"]');
+    var selectEl = root.querySelector('#app-dl-select-' + prefix);
+    var webPanel = root.querySelector('#app-dl-web-' + prefix);
+    var nativePanel = root.querySelector('#app-dl-native-' + prefix);
+
+    if (selectEl && webPanel && nativePanel) {
+      selectEl.addEventListener('change', function () {
+        var isNative = selectEl.value === 'native';
+        webPanel.hidden = isNative;
+        nativePanel.hidden = !isNative;
+        if (statusEl) statusEl.textContent = '';
+      });
+    }
 
     if (installBtn) {
       installBtn.addEventListener('click', async function () {
@@ -158,22 +189,14 @@
           var res = await window.ArchiveDevice.triggerInstallPWA();
           if (statusEl) {
             statusEl.textContent = res.outcome === 'accepted'
-              ? 'Installing Personal Archive Studio on your device...'
+              ? 'Installing web app shortcut on your device...'
               : 'Install dismissed. You can install anytime from Chrome menu.';
           }
           return;
         }
         if (statusEl) {
-          statusEl.textContent = 'On Android Chrome: tap the 3-dot menu -> "Add to Home screen" or "Install app" to install directly.';
+          statusEl.textContent = 'On Chrome: tap the 3-dot menu -> "Add to Home screen" or "Install app".';
         }
-      });
-    }
-
-    if (apkBtn) {
-      apkBtn.addEventListener('click', function () {
-        var apkUrl = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.0/personal-archive-studio.apk';
-        if (statusEl) statusEl.textContent = 'Downloading Personal Archive Studio APK from GitHub Releases...';
-        window.open(apkUrl, '_blank', 'noopener');
       });
     }
   }
