@@ -484,17 +484,23 @@ body[data-device="mobile"] #mobile-home-shell {
 }
 
 .mob-card.is-ink {
-  background: #141414;
-  color: #F4F2ED !important;
-  border-color: #141414;
+  background: #0d0d0d !important;
+  color: #ffffff !important;
+  border-color: #0d0d0d !important;
 }
 
 .mob-card.is-ink .mob-kicker,
 .mob-card.is-ink .mob-quote,
 .mob-card.is-ink cite {
-  color: #F4F2ED !important;
+  color: #ffffff !important;
   opacity: 1 !important;
   visibility: visible !important;
+}
+
+.mob-card.is-ink #mob-quote-next {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 .mob-quote {
@@ -503,7 +509,7 @@ body[data-device="mobile"] #mobile-home-shell {
   font-style: italic;
   font-size: 19px;
   line-height: 1.4;
-  color: #F4F2ED !important;
+  color: #ffffff !important;
 }
 
 /* Android App Download Card (Mobile & Desktop) */

@@ -21,6 +21,34 @@
     {
       text: '“Gratitude turns what we already have into enough.”',
       author: '— Golden Hour Tapes · Gratitude'
+    },
+    {
+      text: '“Grief is not a weakness to outrun; it is the measure of what mattered enough to leave a mark.”',
+      author: '— Letters to the Rain · Sorrow'
+    },
+    {
+      text: '“Courage rarely arrives as a roar. Most mornings, it is simply stepping onto the crossing before the fog clears.”',
+      author: '— The Iron Crossing · Courage'
+    },
+    {
+      text: '“Wonder asks you to slow your pace until the ordinary reveals its quiet geometry.”',
+      author: '— Atlas of Small Miracles · Wonder'
+    },
+    {
+      text: '“Memory is not a photograph kept flat in a drawer; it changes its light every time you hold it up.”',
+      author: '— Salt & Aperture · Memory'
+    },
+    {
+      text: '“Patience is refusing to mistake a slow season for a wasted one.”',
+      author: '— The Slow Meridian · Patience'
+    },
+    {
+      text: '“Forgiveness is opening the window after a long winter—not to forget the cold, but to let fresh air back inside.”',
+      author: '— Open Windows · Forgiveness'
+    },
+    {
+      text: '“Silence is not the absence of something to say; it is the room where honest thoughts finally settle.”',
+      author: '— Noon in Ashes · Silence'
     }
   ];
 
@@ -269,13 +297,13 @@
       '    <h2 class="mob-title-md">Step out of the scroll and stay awhile.</h2>',
       '    <p class="mob-body">Open any of the twelve books to read chapters and lived reflections, or pull a vinyl record from the wall to listen.</p>',
       '  </div>',
-      '  <div class="mob-card is-ink">',
+      '  <div class="mob-card is-ink" style="background:#0d0d0d !important;color:#ffffff !important;border-color:#0d0d0d !important;">',
       '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">',
-      '      <span class="mob-kicker">STUDIO MARGIN NOTE</span>',
-      '      <button type="button" class="mob-pill-btn" id="mob-quote-next" style="min-height:28px;padding:4px 10px;">Next Quote</button>',
+      '      <span class="mob-kicker" style="color:#ffffff !important;opacity:0.9 !important;">STUDIO MARGIN NOTE</span>',
+      '      <button type="button" class="mob-pill-btn" id="mob-quote-next" style="min-height:28px;padding:4px 10px;background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(255,255,255,0.4);">Next Quote</button>',
       '    </div>',
-      '    <blockquote class="mob-quote" id="mob-quote-text">' + ARCHIVE_QUOTES[0].text + '</blockquote>',
-      '    <cite class="mob-kicker" id="mob-quote-author" style="font-style:normal;">' + ARCHIVE_QUOTES[0].author + '</cite>',
+      '    <blockquote class="mob-quote" id="mob-quote-text" style="color:#ffffff !important;opacity:1 !important;">' + ARCHIVE_QUOTES[0].text + '</blockquote>',
+      '    <cite class="mob-kicker" id="mob-quote-author" style="font-style:normal;color:#e8e6e1 !important;opacity:0.92 !important;">' + ARCHIVE_QUOTES[0].author + '</cite>',
       '  </div>',
       renderAndroidDownloadMarkup('mobile'),
       '</div>'
