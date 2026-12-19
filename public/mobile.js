@@ -170,22 +170,10 @@
     }
 
     if (apkBtn) {
-      apkBtn.addEventListener('click', async function () {
-        if (statusEl) statusEl.textContent = 'Checking APK package...';
-        try {
-          var res = await fetch('downloads/personal-archive-studio.apk', { method: 'HEAD' });
-          if (res.ok && (res.headers.get('content-type') || '').indexOf('text/html') === -1) {
-            var a = document.createElement('a');
-            a.href = 'downloads/personal-archive-studio.apk';
-            a.download = 'personal-archive-studio.apk';
-            a.click();
-            if (statusEl) statusEl.textContent = 'Downloading personal-archive-studio.apk...';
-            return;
-          }
-        } catch (_) {}
-        if (statusEl) {
-          statusEl.textContent = 'Direct WebAPK install is ready above ("Install Android App"). Place an .apk at public/downloads/personal-archive-studio.apk to enable binary APK downloads.';
-        }
+      apkBtn.addEventListener('click', function () {
+        var apkUrl = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.0/personal-archive-studio.apk';
+        if (statusEl) statusEl.textContent = 'Downloading Personal Archive Studio APK from GitHub Releases...';
+        window.open(apkUrl, '_blank', 'noopener');
       });
     }
   }
