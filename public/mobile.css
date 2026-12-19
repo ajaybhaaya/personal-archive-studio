@@ -485,8 +485,16 @@ body[data-device="mobile"] #mobile-home-shell {
 
 .mob-card.is-ink {
   background: #141414;
-  color: #F4F2ED;
+  color: #F4F2ED !important;
   border-color: #141414;
+}
+
+.mob-card.is-ink .mob-kicker,
+.mob-card.is-ink .mob-quote,
+.mob-card.is-ink cite {
+  color: #F4F2ED !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .mob-quote {
@@ -495,6 +503,7 @@ body[data-device="mobile"] #mobile-home-shell {
   font-style: italic;
   font-size: 19px;
   line-height: 1.4;
+  color: #F4F2ED !important;
 }
 
 /* Android App Download Card (Mobile & Desktop) */

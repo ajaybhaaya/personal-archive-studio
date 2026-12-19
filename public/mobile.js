@@ -113,7 +113,6 @@
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
       if (window.navigator && window.navigator.standalone === true) return true;
       if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
-      if (window.localStorage && localStorage.getItem('archive_app_installed') === '1') return true;
     } catch (_) {}
     return false;
   }
