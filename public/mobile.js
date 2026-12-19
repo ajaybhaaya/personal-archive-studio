@@ -108,6 +108,8 @@
 
   function isAppInstalled() {
     try {
+      var ua = (window.navigator && window.navigator.userAgent) || '';
+      if (/;\s*wv\)/i.test(ua) || ua.indexOf('PersonalArchiveAndroid') !== -1) return true;
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
       if (window.navigator && window.navigator.standalone === true) return true;
       if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
@@ -986,6 +988,7 @@
       '      <div class="mob-acct-drawer" id="mob-drw-plan" hidden>Active Membership · Full Archive Read Access</div>',
       '      <button type="button" class="mob-acct-row" data-mob-drawer="mob-drw-team"><span class="mob-acct-row-title">Editorial Team</span><span class="mob-acct-row-sub">Active</span></button>',
       '      <div class="mob-acct-drawer" id="mob-drw-team" hidden>Signed in as ' + escapeHtml(name) + ' (' + escapeHtml(email) + ')</div>',
+      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">v1.0.0</span></button>',
       '      <button type="button" class="mob-acct-row" id="mob-copy-key"><span class="mob-acct-row-title">Studio Sync Key</span><span class="mob-acct-row-sub" id="mob-copy-key-lbl">' + escapeHtml(syncKey) + '</span></button>',
       '    </div>',
       '  </section>',
@@ -1098,6 +1101,29 @@
       lbl.textContent = 'Copied';
       setTimeout(function () { lbl.textContent = syncKey; }, 1400);
     });
+
+    var checkUpdateBtn = shell.querySelector('#mob-check-update');
+    var checkUpdateLbl = shell.querySelector('#mob-check-update-lbl');
+    if (checkUpdateBtn && checkUpdateLbl) {
+      checkUpdateBtn.addEventListener('click', async function () {
+        var currentVer = '1.0.0';
+        checkUpdateLbl.textContent = 'Checking...';
+        try {
+          var res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+          var data = await res.json();
+          if (data && data.version && data.version !== currentVer) {
+            checkUpdateLbl.textContent = 'Update v' + data.version;
+            if (window.confirm('New version v' + data.version + ' is available. Download and install now?')) {
+              window.open(data.apkUrl || data.releaseUrl || GH_RELEASE_URL, '_blank', 'noopener');
+            }
+          } else {
+            checkUpdateLbl.textContent = 'Up to date · v' + currentVer;
+          }
+        } catch (_) {
+          checkUpdateLbl.textContent = 'Check failed';
+        }
+      });
+    }
 
     shell.querySelector('#mob-acct-logout').addEventListener('click', async function () {
       closeAccount();

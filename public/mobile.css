@@ -1264,6 +1264,7 @@ body[data-device="mobile"] #mobile-audio-shell {
 .mob-acct-logout-btn {
   width: 100%;
   min-height: 48px;
+  margin-bottom: 112px;
   border-radius: 999px;
   border: 1px solid #BA1A1A;
   background: #FFFFFF;

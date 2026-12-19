@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="/dist/auth.min.css?v=20261216j" />
   <link rel="stylesheet" href="/dist/dashboard.min.css?v=20261216f" />
   <link rel="stylesheet" href="/dist/annotate.min.css?v=20261216f" />
-  <link rel="stylesheet" href="/dist/mobile.min.css?v=20261219k" />
+  <link rel="stylesheet" href="/dist/mobile.min.css?v=20261219q" />
   <link rel="stylesheet" href="/mobile-override.css" />
 
   <style>
@@ -87,17 +87,11 @@
 
     @media (prefers-reduced-motion: no-preference) {
       #app-shell > .app-section {
-        transition:
-          opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
-          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-          visibility 0s linear 0.26s;
+        transition: none;
       }
 
       #app-shell > .app-section.active {
-        transition:
-          opacity 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
-          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-          visibility 0s linear 0s;
+        transition: none;
       }
     }
 
@@ -395,7 +389,7 @@
   <script src="/dist/books.min.js?v=20261216k" defer></script>
   <script src="/dist/records.min.js?v=20261216f" defer></script>
   <script src="/particle-slide.js?v=20261219k" defer></script>
-  <script src="/dist/mobile.min.js?v=20261219n" defer></script>
+  <script src="/dist/mobile.min.js?v=20261219q" defer></script>
   <script src="/dist/app.min.js?v=20261216f" defer></script>
   <script src="/dist/annotate.min.js?v=20261215n" defer></script>
 </body>
