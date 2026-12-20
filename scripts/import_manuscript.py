@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-MANUSCRIPT_PATH = Path(r"c:\Users\ajays\Downloads\the-twelve-windows-complete-merged-manuscript.txt")
+MANUSCRIPT_PATH = Path.home() / "Downloads" / "the-twelve-windows-complete-merged-manuscript.txt"
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = ROOT / "posts"
 BOOKS_JS = ROOT / "public" / "books.js"
