@@ -155,8 +155,8 @@
     hideDownloadCards();
   });
 
-  var GH_RELEASE_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.1/app-debug.apk';
-  var GH_APK_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/download/v1.0.1/app-debug.apk';
+  var GH_RELEASE_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/latest';
+  var GH_APK_URL = 'https://github.com/ajaybhaaya/personal-archive-studio/releases/latest/download/app-debug.apk';
 
   function renderAndroidDownloadMarkup(prefix) {
     if (isAppInstalled()) return '';
@@ -169,6 +169,7 @@
       '    <p class="app-download-desc">Download the native Android APK directly from GitHub Releases and install it on your phone.</p>',
       '    <div class="app-download-actions">',
       '      <a class="mob-pill-btn is-primary" href="' + GH_APK_URL + '" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Download Android APK</a>',
+      '      <a class="mob-pill-btn" href="https://github.com/ajaybhaaya" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">GitHub Projects</a>',
       '    </div>',
       '    <div class="app-download-status" id="android-dl-status-' + prefix + '"></div>',
       '  </div>',
