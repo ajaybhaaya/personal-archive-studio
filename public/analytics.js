@@ -116,7 +116,7 @@
   async function sendToBackend(table, payload, endpointPath) {
     var cfg = window.SUPABASE_CONFIG || {};
     var baseUrl = (cfg.url || '').replace(/\/$/, '');
-    var anonKey = cfg.anonKey || cfg.key || '';
+    var anonKey = cfg.publishableKey || cfg.anonKey || cfg.key || '';
     if (!baseUrl || !anonKey) return;
 
     // 1. Prefer server-side Edge Function if deployed (captures real server-side IP)
