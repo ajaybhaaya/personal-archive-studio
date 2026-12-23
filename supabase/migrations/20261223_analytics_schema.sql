@@ -49,3 +49,8 @@ CREATE POLICY "allow_insert_analytics_locations"
   ON public.analytics_locations FOR INSERT
   TO anon, authenticated
   WITH CHECK (true);
+
+GRANT INSERT ON public.analytics_sessions TO anon, authenticated;
+GRANT INSERT ON public.analytics_locations TO anon, authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.analytics_sessions_id_seq TO anon, authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.analytics_locations_id_seq TO anon, authenticated;
