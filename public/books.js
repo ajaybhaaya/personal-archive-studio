@@ -1782,21 +1782,30 @@
           </div>
 
           <div class="books-top-right">
-            <div class="books-search-wrap" role="search">
-              <svg class="books-search-icon" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
-                <line x1="10.4" y1="10.4" x2="14" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <button type="button" class="books-search-trigger" aria-label="Search all volumes" aria-haspopup="dialog" title="Search volumes">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="10.4" y1="10.4" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
-              <input
-                type="search"
-                class="books-search-input"
-                placeholder="Search volumes..."
-                aria-label="Search all volumes"
-                autocomplete="off"
-                spellcheck="false"
-              />
-              <button type="button" class="books-search-clear" aria-label="Clear search" hidden>&times;</button>
-              <div class="books-search-results" role="listbox" aria-label="Search results" hidden></div>
+            </button>
+            <div class="books-search-modal" role="dialog" aria-modal="true" aria-label="Search all volumes" hidden>
+              <div class="books-search-wrap" role="search">
+                <svg class="books-search-icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <line x1="10.4" y1="10.4" x2="14" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <input
+                  type="search"
+                  class="books-search-input"
+                  placeholder="Search titles, themes, passages..."
+                  aria-label="Search all volumes"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button type="button" class="books-search-clear" aria-label="Clear search" hidden>&times;</button>
+                <button type="button" class="books-search-close" aria-label="Close search">&times;</button>
+                <div class="books-search-results" role="listbox" aria-label="Search results" hidden></div>
+              </div>
             </div>
           </div>
         </header>
@@ -1853,6 +1862,28 @@
     rootEl.querySelector('.books-logo').addEventListener('click', () => setDecade('all'));
     window.addEventListener('archive:auth-changed', updateAdminUI);
 
+    const searchTriggerEl = rootEl.querySelector('.books-search-trigger');
+    const searchModalEl = rootEl.querySelector('.books-search-modal');
+    const searchCloseEl = rootEl.querySelector('.books-search-close');
+    const openSearchModal = () => {
+      if (!searchModalEl) return;
+      searchModalEl.hidden = false;
+      setTimeout(() => { if (searchInputEl) searchInputEl.focus(); }, 30);
+    };
+    const closeSearchModal = () => {
+      if (!searchModalEl) return;
+      searchModalEl.hidden = true;
+      closeSearchDropdown();
+      if (searchInputEl) searchInputEl.blur();
+    };
+    if (searchTriggerEl) searchTriggerEl.addEventListener('click', openSearchModal);
+    if (searchCloseEl) searchCloseEl.addEventListener('click', closeSearchModal);
+    if (searchModalEl) {
+      searchModalEl.addEventListener('click', (e) => {
+        if (e.target === searchModalEl) closeSearchModal();
+      });
+    }
+
     if (searchInputEl) {
       searchInputEl.addEventListener('input', renderSearchResults);
       searchInputEl.addEventListener('focus', () => {
@@ -1860,14 +1891,13 @@
       });
       searchInputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (isSearchOpen) {
-            e.stopPropagation();
-            closeSearchDropdown();
-          }
-          searchInputEl.blur();
+          e.stopPropagation();
+          closeSearchModal();
         } else if (e.key === 'Enter' && searchMatches.length > 0) {
           e.preventDefault();
-          openSearchResult(searchMatches[0].post);
+          const top = searchMatches[0].post;
+          closeSearchModal();
+          openSearchResult(top);
         }
       });
     }

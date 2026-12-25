@@ -1228,35 +1228,66 @@
       }
       return;
     }
-    if (stageWrap.querySelector('#mob-books-search')) return;
+    if (stageWrap.querySelector('#mob-books-search-trigger')) return;
 
-    var wrap = document.createElement('div');
-    wrap.id = 'mob-books-search';
-    wrap.className = 'mob-books-search';
-    wrap.innerHTML = [
-      '<div class="mob-books-search-bar">',
-      '  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
-      '  <input type="search" id="mob-books-search-input" placeholder="Search titles, themes, passages…" autocomplete="off" aria-label="Search books" />',
-      '  <button type="button" id="mob-books-search-clear" class="mob-books-search-clear" aria-label="Clear search" hidden>&times;</button>',
-      '</div>',
-      '<div class="mob-books-search-results" id="mob-books-search-results" hidden></div>'
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = 'mob-books-search-trigger';
+    trigger.className = 'mob-books-search-trigger';
+    trigger.setAttribute('aria-label', 'Search books');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>';
+    stageWrap.appendChild(trigger);
+
+    var modal = document.createElement('div');
+    modal.id = 'mob-books-search-modal';
+    modal.className = 'mob-books-search-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Search books');
+    modal.hidden = true;
+    modal.innerHTML = [
+      '<div class="mob-books-search-dialog">',
+      '  <div class="mob-books-search-bar">',
+      '    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      '    <input type="search" id="mob-books-search-input" placeholder="Search titles, themes, passages…" autocomplete="off" aria-label="Search books" />',
+      '    <button type="button" id="mob-books-search-clear" class="mob-books-search-clear" aria-label="Clear search" hidden>&times;</button>',
+      '    <button type="button" id="mob-books-search-close" class="mob-books-search-close" aria-label="Close search">&times;</button>',
+      '  </div>',
+      '  <div class="mob-books-search-results" id="mob-books-search-results" hidden></div>',
+      '</div>'
     ].join('');
+    document.body.appendChild(modal);
 
-    var label = stageWrap.querySelector('.books-mob-shelf-label');
-    if (label) {
-      stageWrap.insertBefore(wrap, label);
-    } else {
-      stageWrap.insertBefore(wrap, stageWrap.firstChild);
-    }
-
-    var input = wrap.querySelector('#mob-books-search-input');
-    var clearBtn = wrap.querySelector('#mob-books-search-clear');
-    var resultsEl = wrap.querySelector('#mob-books-search-results');
+    var input = modal.querySelector('#mob-books-search-input');
+    var clearBtn = modal.querySelector('#mob-books-search-clear');
+    var closeBtn = modal.querySelector('#mob-books-search-close');
+    var resultsEl = modal.querySelector('#mob-books-search-results');
 
     function closeResults() {
       resultsEl.hidden = true;
       resultsEl.innerHTML = '';
     }
+
+    function openModal() {
+      modal.hidden = false;
+      loadBooksForSearch();
+      setTimeout(function () { input.focus(); }, 40);
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      input.blur();
+    }
+
+    trigger.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
 
     async function runSearch() {
       var q = String(input.value || '').trim();
@@ -1301,7 +1332,7 @@
           var book = matches[idx];
           if (!book) return;
           closeResults();
-          input.blur();
+          closeModal();
           if (window.ArchiveDashboard && window.ArchiveDashboard.recordReadingHistory) {
             window.ArchiveDashboard.recordReadingHistory(book);
           }
