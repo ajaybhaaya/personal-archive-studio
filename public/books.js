@@ -851,6 +851,14 @@
       return;
     }
 
+    try {
+      if (typeof window.__pasHaptic === 'function') {
+        window.__pasHaptic(8);
+      } else if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(8);
+      }
+    } catch (_) {}
+
     captionEl.classList.add('is-swapping');
     setTimeout(() => {
       render();
@@ -1932,10 +1940,19 @@
     const mobPrev = rootEl.querySelector('.books-mob-arrow.prev');
     const mobNext = rootEl.querySelector('.books-mob-arrow.next');
     const mobRead = rootEl.querySelector('.books-mob-read-btn');
-    if (mobPrev) mobPrev.addEventListener('click', () => { target -= 1; startLoop(); });
-    if (mobNext) mobNext.addEventListener('click', () => { target += 1; startLoop(); });
+    if (mobPrev) mobPrev.addEventListener('click', () => {
+      try { if (typeof window.__pasHaptic === 'function') window.__pasHaptic(8); } catch (_) {}
+      target -= 1;
+      startLoop();
+    });
+    if (mobNext) mobNext.addEventListener('click', () => {
+      try { if (typeof window.__pasHaptic === 'function') window.__pasHaptic(8); } catch (_) {}
+      target += 1;
+      startLoop();
+    });
     if (mobRead) {
       mobRead.addEventListener('click', () => {
+        try { if (typeof window.__pasHaptic === 'function') window.__pasHaptic(12); } catch (_) {}
         if (filtered.length === 0) return;
         const centerNode = itemNodes.find((n) => n.el.classList.contains('is-center')) || itemNodes[Math.round(clamp(target, 0, itemNodes.length - 1))];
         if (centerNode) openDetail(centerNode.post, centerNode.cover);

@@ -470,9 +470,19 @@
     ].join('');
     document.body.appendChild(nav);
 
+    function hapticTick(ms) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(ms || 10);
+        }
+      } catch (_) {}
+    }
+    window.__pasHaptic = hapticTick;
+
     nav.querySelectorAll('[data-mob-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var tab = btn.getAttribute('data-mob-tab');
+        hapticTick(12);
         if (tab === 'account') {
           if (window.ArchiveDashboard && window.ArchiveDashboard.open) {
             window.ArchiveDashboard.open('account');
@@ -1105,6 +1115,7 @@
       if (ambToggle) {
         ambToggle.addEventListener('click', function () {
           var nextOn = ambientMode !== 'piano';
+          if (typeof window.__pasHaptic === 'function') window.__pasHaptic(10);
           setAmbientMode(nextOn ? 'piano' : 'off');
           ambToggle.classList.toggle('active', nextOn);
           ambToggle.setAttribute('aria-checked', nextOn ? 'true' : 'false');
@@ -1279,6 +1290,7 @@
     }
 
     function openModal() {
+      if (typeof window.__pasHaptic === 'function') window.__pasHaptic(8);
       modal.hidden = false;
       loadBooksForSearch();
       setTimeout(function () { input.focus(); }, 40);
