@@ -53,30 +53,36 @@
   ];
 
   var MOBILE_RECORDS = [
-    { id: 'rec-01', title: 'Midnight Piano', sub: 'Upright Tape', img: 'assets/records/rec-01.jpg', freq: 196.0 },
-    { id: 'rec-02', title: 'Rain on Conservatory', sub: 'Field Recording', img: 'assets/records/rec-02.jpg', freq: 220.0 },
-    { id: 'rec-03', title: 'Quarter-Inch Dusk', sub: 'Analog Reel', img: 'assets/records/rec-03.jpg', freq: 246.94 },
-    { id: 'rec-04', title: 'Solitude in E Minor', sub: 'Piano Sketch', img: 'assets/records/rec-04.jpg', freq: 164.81 },
-    { id: 'rec-05', title: 'Harbor Fog Bell', sub: 'Ambient Drone', img: 'assets/records/rec-05.jpg', freq: 174.61 },
-    { id: 'rec-06', title: 'Paper & Needle', sub: 'Vinyl Groove', img: 'assets/records/rec-06.jpg', freq: 261.63 },
-    { id: 'rec-07', title: 'After the Lecture', sub: 'Room Tone', img: 'assets/records/rec-07.jpg', freq: 293.66 },
-    { id: 'rec-08', title: 'Slow Meridian', sub: 'Warm Synth', img: 'assets/records/rec-08.jpg', freq: 185.0 },
-    { id: 'rec-09', title: 'Open Windows', sub: 'Morning Air', img: 'assets/records/rec-09.jpg', freq: 233.08 },
-    { id: 'rec-10', title: 'Noon in Ashes', sub: 'Minimalist Tape', img: 'assets/records/rec-10.jpg', freq: 146.83 },
-    { id: 'rec-11', title: 'Climbing Glass', sub: 'Pulse Study', img: 'assets/records/rec-11.jpg', freq: 277.18 },
-    { id: 'rec-12', title: 'Golden Hour Tapes', sub: 'Closing Reel', img: 'assets/records/rec-12.jpg', freq: 207.65 },
-    { id: 'yt-playlist', title: 'Curated Playlist', sub: 'YouTube Stream', img: 'assets/records/yt-playlist.jpg?v=20261216p', isYouTube: true }
+    { id: 'rec-01', title: 'Midnight Piano', sub: 'Upright Tape', img: '/assets/records/rec-01.jpg', freq: 196.0 },
+    { id: 'rec-02', title: 'Rain on Conservatory', sub: 'Field Recording', img: '/assets/records/rec-02.jpg', freq: 220.0 },
+    { id: 'rec-03', title: 'Quarter-Inch Dusk', sub: 'Analog Reel', img: '/assets/records/rec-03.jpg', freq: 246.94 },
+    { id: 'rec-04', title: 'Solitude in E Minor', sub: 'Piano Sketch', img: '/assets/records/rec-04.jpg', freq: 164.81 },
+    { id: 'rec-05', title: 'Harbor Fog Bell', sub: 'Ambient Drone', img: '/assets/records/rec-05.jpg', freq: 174.61 },
+    { id: 'rec-06', title: 'Paper & Needle', sub: 'Vinyl Groove', img: '/assets/records/rec-06.jpg', freq: 261.63 },
+    { id: 'rec-07', title: 'After the Lecture', sub: 'Room Tone', img: '/assets/records/rec-07.jpg', freq: 293.66 },
+    { id: 'rec-08', title: 'Slow Meridian', sub: 'Warm Synth', img: '/assets/records/rec-08.jpg', freq: 185.0 },
+    { id: 'rec-09', title: 'Open Windows', sub: 'Morning Air', img: '/assets/records/rec-09.jpg', freq: 233.08 },
+    { id: 'rec-10', title: 'Noon in Ashes', sub: 'Minimalist Tape', img: '/assets/records/rec-10.jpg', freq: 146.83 },
+    { id: 'rec-11', title: 'Climbing Glass', sub: 'Pulse Study', img: '/assets/records/rec-11.jpg', freq: 277.18 },
+    { id: 'rec-12', title: 'Golden Hour Tapes', sub: 'Closing Reel', img: '/assets/records/rec-12.jpg', freq: 207.65 },
+    { id: 'yt-playlist', title: 'Curated Playlist', sub: 'YouTube Stream', img: '/assets/records/yt-playlist.jpg?v=20261216p', isYouTube: true }
   ];
   var DEFAULT_YT_PLAYLIST = 'https://youtube.com/playlist?list=PL5I2WlqO6_vKl7uCi0EnUbE06ZoqMP_0q';
   var YT_STORAGE_KEY = 'personal_archive_yt_playlist_v1';
   var mobAudioIdx = 0;
   var mobAudioPlaying = false;
   var mobYouTubeActive = false;
+  var mobYouTubePaused = false;
   var mobYouTubeTab = 'playlist';
   var mobYouTubeMinimized = false;
   var mobAudioOsc = [];
   var mobAudioGain = null;
   var mobHtmlAudio = null;
+  var activePlayMobAudio = null;
+
+  function isMobileMode() {
+    return Boolean(window.ArchiveDevice && typeof window.ArchiveDevice.isMobile === 'function' && window.ArchiveDevice.isMobile());
+  }
 
   function ensureHtmlAudio() {
     if (!mobHtmlAudio) {
@@ -110,10 +116,16 @@
         artwork: [{ src: '/assets/app-icon-192.png', sizes: '192x192', type: 'image/png' }]
       });
       navigator.mediaSession.setActionHandler('play', function () {
-        if (mobYouTubeActive) sendYouTubeCommand('playVideo');
+        if (mobYouTubeActive) {
+          mobYouTubePaused = false;
+          sendYouTubeCommand('playVideo');
+        }
       });
       navigator.mediaSession.setActionHandler('pause', function () {
-        if (mobYouTubeActive) sendYouTubeCommand('pauseVideo');
+        if (mobYouTubeActive) {
+          mobYouTubePaused = true;
+          sendYouTubeCommand('pauseVideo');
+        }
       });
       navigator.mediaSession.setActionHandler('previoustrack', function () {
         if (mobYouTubeActive) sendYouTubeCommand('previousVideo');
@@ -162,7 +174,7 @@
     if (isAppInstalled()) return '';
     return [
       '<div class="app-download-card">',
-      '  <img class="app-download-icon" src="assets/app-icon-192.png?v=20261216n" alt="Personal Archive Studio Android App Icon" width="68" height="68" />',
+      '  <img class="app-download-icon" src="/assets/app-icon-192.png?v=20261216n" alt="Personal Archive Studio Android App Icon" width="68" height="68" />',
       '  <div class="app-download-meta">',
       '    <span class="mob-kicker">ANDROID MOBILE APPLICATION</span>',
       '    <h3 class="app-download-title">Personal Archive Studio</h3>',
@@ -177,41 +189,8 @@
     ].join('\n');
   }
 
-  function bindDownloadButtons(root, prefix) {
-    var statusEl = root.querySelector('#android-dl-status-' + prefix);
-    var installBtn = root.querySelector('[data-install-android="' + prefix + '"]');
-    var selectEl = root.querySelector('#app-dl-select-' + prefix);
-    var webPanel = root.querySelector('#app-dl-web-' + prefix);
-    var nativePanel = root.querySelector('#app-dl-native-' + prefix);
-
-    if (selectEl && webPanel && nativePanel) {
-      selectEl.addEventListener('change', function () {
-        var isNative = selectEl.value === 'native';
-        webPanel.hidden = isNative;
-        nativePanel.hidden = !isNative;
-        if (statusEl) statusEl.textContent = '';
-      });
-    }
-
-    if (installBtn) {
-      installBtn.addEventListener('click', async function () {
-        if (window.ArchiveDevice && window.ArchiveDevice.canInstallPWA()) {
-          var res = await window.ArchiveDevice.triggerInstallPWA();
-          if (statusEl) {
-            statusEl.textContent = res.outcome === 'accepted'
-              ? 'Installing web app shortcut on your device...'
-              : 'Install dismissed. You can install anytime from Chrome menu.';
-          }
-          return;
-        }
-        if (statusEl) {
-          statusEl.textContent = 'On Chrome: tap the 3-dot menu -> "Add to Home screen" or "Install app".';
-        }
-      });
-    }
-  }
-
   function buildMobileHome(container) {
+    if (!isMobileMode()) return;
     if (!container || container.querySelector('#mobile-home-shell')) return;
 
     var shell = document.createElement('div');
@@ -373,11 +352,9 @@
     }
 
     var slide3 = shell.querySelector('[data-mob-slide="2"]');
-    if (slide3 && window.mountAudioParticleSlide) {
+    if (slide3 && isMobileMode() && window.mountAudioParticleSlide) {
       window.mountAudioParticleSlide(slide3, '/assets/mobile/slide-3-sculpture.jpg');
     }
-
-    bindDownloadButtons(shell, 'mobile');
   }
 
   var roomToneAudio = null;
@@ -531,6 +508,7 @@
   }
 
   function buildMobileAudio() {
+    if (!isMobileMode()) return;
     var recSection = document.getElementById('section-records');
     if (!recSection || recSection.querySelector('#mobile-audio-shell')) return;
 
@@ -554,11 +532,13 @@
       var rec = MOBILE_RECORDS[mobAudioIdx];
       if (rec.isYouTube) {
         mobYouTubeActive = true;
+        mobYouTubePaused = false;
         updateMediaSession('Curated YouTube Playlist', 'Personal Archive Studio');
         renderAudioUI();
         return;
       }
       mobYouTubeActive = false;
+      mobYouTubePaused = false;
       mobAudioPlaying = true;
       updateMediaSession(rec.title, rec.sub);
       if (rec.audioUrl) {
@@ -636,7 +616,8 @@
           '<form class="mob-yt-edit-form" id="mob-yt-edit-form">',
           '  <input type="url" name="ytUrl" placeholder="Paste new YouTube playlist URL..." required />',
           '  <button type="submit" class="mob-pill-btn" style="min-height:34px;padding:0 12px;">Update</button>',
-          '</form>'
+          '</form>',
+          '<div class="mob-yt-edit-error" id="mob-yt-edit-error" role="alert" hidden></div>'
         ].join('') : '',
         '</div>'
       ].join('') : '';
@@ -651,21 +632,29 @@
         '  <img class="mob-audio-cover" src="' + cur.img + '" alt="' + cur.title + '" />',
         '  <div class="mob-audio-info">',
         '    <div class="mob-audio-title">' + cur.title + '</div>',
-        '    <div class="mob-audio-sub">' + cur.sub + (mobYouTubeActive ? ' · Streaming' : (mobAudioPlaying ? ' · Playing' : ' · Ready')) + '</div>',
+        '    <div class="mob-audio-sub">' + cur.sub + (mobYouTubeActive ? (mobYouTubePaused ? ' · Paused' : ' · Streaming') : (mobAudioPlaying ? ' · Playing' : ' · Ready')) + '</div>',
         '  </div>',
         '  <div class="mob-audio-controls">',
         '    <button type="button" class="mob-audio-btn" id="mob-aud-prev" aria-label="Previous">&#9664;</button>',
-        '    <button type="button" class="mob-audio-btn is-play" id="mob-aud-play" aria-label="Play or Pause">' + (mobAudioPlaying || mobYouTubeActive ? '&#10074;&#10074;' : '&#9654;') + '</button>',
+        '    <button type="button" class="mob-audio-btn is-play" id="mob-aud-play" aria-label="Play or Pause">' + ((mobAudioPlaying || (mobYouTubeActive && !mobYouTubePaused)) ? '&#10074;&#10074;' : '&#9654;') + '</button>',
         '    <button type="button" class="mob-audio-btn" id="mob-aud-next" aria-label="Next">&#9654;</button>',
         '  </div>',
         '</div>',
         '<div class="mob-audio-grid">' + cardsHtml + '</div>'
       ].join('');
 
+      function syncYouTubeTransportUI() {
+        var playBtn = shell.querySelector('#mob-aud-play');
+        if (playBtn) playBtn.innerHTML = mobYouTubePaused ? '&#9654;' : '&#10074;&#10074;';
+        var subEl = shell.querySelector('.mob-audio-player .mob-audio-sub');
+        if (subEl) subEl.textContent = MOBILE_RECORDS[mobAudioIdx].sub + (mobYouTubePaused ? ' · Paused' : ' · Streaming');
+      }
+
       var ytClose = shell.querySelector('#mob-yt-close');
       if (ytClose) {
         ytClose.addEventListener('click', function () {
           mobYouTubeActive = false;
+          mobYouTubePaused = false;
           renderAudioUI();
         });
       }
@@ -676,10 +665,12 @@
           var frameBox = shell.querySelector('.mob-yt-frame-box');
           var pane = shell.querySelector('.mob-yt-playlist-pane');
           var formEl = shell.querySelector('#mob-yt-edit-form');
+          var errEl = shell.querySelector('#mob-yt-edit-error');
           var hide = mobYouTubeMinimized || mobYouTubeTab === 'playlist';
           if (frameBox) frameBox.classList.toggle('is-hidden-video', hide);
           if (pane) pane.hidden = mobYouTubeMinimized || mobYouTubeTab !== 'playlist';
           if (formEl) formEl.hidden = mobYouTubeMinimized;
+          if (errEl && mobYouTubeMinimized) errEl.hidden = true;
           ytMin.textContent = mobYouTubeMinimized ? 'Expand' : 'Minimize';
         });
       }
@@ -703,16 +694,36 @@
       var ytPause = shell.querySelector('#mob-yt-pause');
       var ytNext = shell.querySelector('#mob-yt-next');
       if (ytPrev) ytPrev.addEventListener('click', function () { sendYouTubeCommand('previousVideo'); });
-      if (ytPlay) ytPlay.addEventListener('click', function () { sendYouTubeCommand('playVideo'); });
-      if (ytPause) ytPause.addEventListener('click', function () { sendYouTubeCommand('pauseVideo'); });
+      if (ytPlay) ytPlay.addEventListener('click', function () {
+        mobYouTubePaused = false;
+        sendYouTubeCommand('playVideo');
+        syncYouTubeTransportUI();
+      });
+      if (ytPause) ytPause.addEventListener('click', function () {
+        mobYouTubePaused = true;
+        sendYouTubeCommand('pauseVideo');
+        syncYouTubeTransportUI();
+      });
       if (ytNext) ytNext.addEventListener('click', function () { sendYouTubeCommand('nextVideo'); });
       var ytForm = shell.querySelector('#mob-yt-edit-form');
       if (ytForm) {
         ytForm.addEventListener('submit', function (e) {
           e.preventDefault();
           var val = String(e.target.ytUrl.value || '').trim();
-          if (!val) return;
+          var errEl = shell.querySelector('#mob-yt-edit-error');
+          if (!val || !/[?&]list=([a-zA-Z0-9_-]+)/.test(val)) {
+            if (errEl) {
+              errEl.textContent = 'Enter a valid YouTube playlist URL containing ?list=...';
+              errEl.hidden = false;
+            }
+            return;
+          }
+          if (errEl) {
+            errEl.textContent = '';
+            errEl.hidden = true;
+          }
           try { localStorage.setItem(YT_STORAGE_KEY, val); } catch (_) {}
+          mobYouTubePaused = false;
           renderAudioUI();
         });
       }
@@ -720,6 +731,12 @@
       shell.querySelector('#mob-aud-prev').addEventListener('click', function () { playMobAudio(mobAudioIdx - 1); });
       shell.querySelector('#mob-aud-next').addEventListener('click', function () { playMobAudio(mobAudioIdx + 1); });
       shell.querySelector('#mob-aud-play').addEventListener('click', function () {
+        if (mobYouTubeActive) {
+          mobYouTubePaused = !mobYouTubePaused;
+          sendYouTubeCommand(mobYouTubePaused ? 'pauseVideo' : 'playVideo');
+          syncYouTubeTransportUI();
+          return;
+        }
         if (mobAudioPlaying) {
           stopMobAudio();
           renderAudioUI();
@@ -740,6 +757,7 @@
       });
     }
 
+    activePlayMobAudio = playMobAudio;
     recSection.appendChild(shell);
     renderAudioUI();
   }
@@ -749,21 +767,35 @@
     syncBottomNavActive();
     window.addEventListener('hashchange', function () { syncBottomNavActive(); });
     window.addEventListener('archive:section-changed', function (e) {
-      var homeEl = document.getElementById('section-home');
-      if (homeEl && !homeEl.querySelector('#mobile-home-shell')) buildMobileHome(homeEl);
+      if (isMobileMode()) {
+        var homeEl = document.getElementById('section-home');
+        if (homeEl && !homeEl.querySelector('#mobile-home-shell')) buildMobileHome(homeEl);
+      }
       syncBottomNavActive(e && e.detail ? e.detail.section : undefined);
     });
     window.addEventListener('archive:dashboard-closed', function () { syncBottomNavActive(); });
     window.addEventListener('archive:auth-changed', function () {
-      var homeEl = document.getElementById('section-home');
-      if (homeEl) buildMobileHome(homeEl);
-      buildMobileAudio();
+      if (isMobileMode()) {
+        var homeEl = document.getElementById('section-home');
+        if (homeEl) buildMobileHome(homeEl);
+        buildMobileAudio();
+      }
       mountDesktopDownloadSection();
       syncBottomNavActive();
     });
-    var homeEl = document.getElementById('section-home');
-    if (homeEl) buildMobileHome(homeEl);
-    buildMobileAudio();
+    window.addEventListener('archive:device-changed', function () {
+      if (isMobileMode()) {
+        var homeEl = document.getElementById('section-home');
+        if (homeEl) buildMobileHome(homeEl);
+        buildMobileAudio();
+        syncBottomNavActive();
+      }
+    });
+    if (isMobileMode()) {
+      var homeEl = document.getElementById('section-home');
+      if (homeEl) buildMobileHome(homeEl);
+      buildMobileAudio();
+    }
     mountDesktopDownloadSection();
   }
 
@@ -986,8 +1018,8 @@
       '  <section style="display:flex;flex-direction:column;gap:8px;">',
       '    <span class="mob-kicker">Account Preferences</span>',
       '    <div class="mob-acct-list-card">',
-      '      <div class="mob-acct-row" style="cursor:default;"><div><div class="mob-acct-row-title">Spatial Tape Resonance</div><div class="mob-acct-row-sub">Ambient room-tone halo</div></div><button type="button" class="mob-switch" data-mob-pref="email_alerts" role="switch" aria-checked="' + Boolean(prefs.email_alerts) + '"><span class="mob-switch-knob"></span></button></div>',
-      '      <div class="mob-acct-row" style="cursor:default;"><div><div class="mob-acct-row-title">3D Parallax Shelf</div><div class="mob-acct-row-sub">Depth-aware scroll physics</div></div><button type="button" class="mob-switch" data-mob-pref="in_app_alerts" role="switch" aria-checked="' + Boolean(prefs.in_app_alerts) + '"><span class="mob-switch-knob"></span></button></div>',
+      '      <div class="mob-acct-row" style="cursor:default;"><div><div class="mob-acct-row-title">Email Alerts</div><div class="mob-acct-row-sub">New volume &amp; studio notices</div></div><button type="button" class="mob-switch" data-mob-pref="email_alerts" role="switch" aria-checked="' + Boolean(prefs.email_alerts) + '"><span class="mob-switch-knob"></span></button></div>',
+      '      <div class="mob-acct-row" style="cursor:default;"><div><div class="mob-acct-row-title">In-App Alerts</div><div class="mob-acct-row-sub">Session &amp; reading updates</div></div><button type="button" class="mob-switch" data-mob-pref="in_app_alerts" role="switch" aria-checked="' + Boolean(prefs.in_app_alerts) + '"><span class="mob-switch-knob"></span></button></div>',
       '      <div class="mob-acct-row" style="cursor:default;"><div><div class="mob-acct-row-title">Offline Vault Sync</div><div class="mob-acct-row-sub">Preload 12 volumes &amp; reels</div></div><button type="button" class="mob-switch" data-mob-pref="offline_sync" role="switch" aria-checked="' + Boolean(prefs.offline_sync) + '"><span class="mob-switch-knob"></span></button></div>',
       '    </div>',
       '  </section>',
@@ -1143,11 +1175,19 @@
 
   window.ArchiveMobile = {
     mount: function () {
-      var homeEl = document.getElementById('section-home');
-      if (homeEl) buildMobileHome(homeEl);
-      buildMobileAudio();
+      if (isMobileMode()) {
+        var homeEl = document.getElementById('section-home');
+        if (homeEl) buildMobileHome(homeEl);
+        buildMobileAudio();
+      }
       mountDesktopDownloadSection();
       syncBottomNavActive();
+    },
+    nextTrack: function () {
+      if (activePlayMobAudio) activePlayMobAudio(mobAudioIdx + 1);
+    },
+    prevTrack: function () {
+      if (activePlayMobAudio) activePlayMobAudio(mobAudioIdx - 1);
     },
     openBookReader: openBookReader,
     openAccount: openAccount,

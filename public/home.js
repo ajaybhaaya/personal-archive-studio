@@ -111,32 +111,47 @@
     container.insertAdjacentHTML('beforeend', html);
     if (existingMob) container.appendChild(existingMob);
 
-    var heroEl = container.querySelector('.home-hero');
-    if (window.mountInkRidges && heroEl) {
-      var colors = getThemeColors(themeMode);
-      ridgesCtrl = window.mountInkRidges(heroEl, {
-        layers: 7,
-        seed: seed,
-        horizon: 0.62,
-        mist: 0.98,
-        drift: 0.08,
-        parallax: 0.03,
-        paintIn: 2600,
-        sun: true,
-        sunColor: colors.sunColor,
-        paperColor: colors.paperColor,
-        inkColor: colors.inkColor,
-        moon: colors.moon,
-        scrollDepth: 0.35,
-        scrollContainer: container,
-        glow: 0.73,
-        clouds: 0.57,
-        birds: 8,
-        birdsEvery: 8.6,
-        grain: 0.49,
-        dprCap: 1
-      });
+    function mountRidgesIfDesktop() {
+      var isMobile = Boolean(window.ArchiveDevice && window.ArchiveDevice.isMobile && window.ArchiveDevice.isMobile());
+      if (isMobile) {
+        if (ridgesCtrl && ridgesCtrl.pause) ridgesCtrl.pause();
+        return;
+      }
+      if (ridgesCtrl) {
+        if (ridgesCtrl.resume) ridgesCtrl.resume();
+        else if (ridgesCtrl.kick) ridgesCtrl.kick();
+        return;
+      }
+      var heroEl = container.querySelector('.home-hero');
+      if (window.mountInkRidges && heroEl) {
+        var colors = getThemeColors(themeMode);
+        ridgesCtrl = window.mountInkRidges(heroEl, {
+          layers: 7,
+          seed: seed,
+          horizon: 0.62,
+          mist: 0.98,
+          drift: 0.08,
+          parallax: 0.03,
+          paintIn: 2600,
+          sun: true,
+          sunColor: colors.sunColor,
+          paperColor: colors.paperColor,
+          inkColor: colors.inkColor,
+          moon: colors.moon,
+          scrollDepth: 0.35,
+          scrollContainer: container,
+          glow: 0.73,
+          clouds: 0.57,
+          birds: 8,
+          birdsEvery: 8.6,
+          grain: 0.49,
+          dprCap: 1
+        });
+      }
     }
+
+    mountRidgesIfDesktop();
+    window.addEventListener('archive:device-changed', mountRidgesIfDesktop);
 
     var repaintBtn = container.querySelector('#home-repaint-btn');
     if (repaintBtn) {
@@ -188,6 +203,10 @@
       buildDOM(container);
     },
     onShow: function () {
+      if (window.ArchiveDevice && window.ArchiveDevice.isMobile && window.ArchiveDevice.isMobile()) {
+        if (ridgesCtrl && ridgesCtrl.pause) ridgesCtrl.pause();
+        return;
+      }
       if (ridgesCtrl && ridgesCtrl.resume) ridgesCtrl.resume();
       else if (ridgesCtrl && ridgesCtrl.kick) ridgesCtrl.kick();
     },

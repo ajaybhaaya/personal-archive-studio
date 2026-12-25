@@ -2,18 +2,18 @@
   'use strict';
 
   const BOOK_COVERS = {
-    happiness: 'assets/books/happiness.webp',
-    sorrow: 'assets/books/sorrow.webp',
-    lessons: 'assets/books/lessons.webp',
-    courage: 'assets/books/courage.webp',
-    solitude: 'assets/books/solitude.webp',
-    wonder: 'assets/books/wonder.webp',
-    memory: 'assets/books/memory.webp',
-    patience: 'assets/books/patience.webp',
-    forgiveness: 'assets/books/forgiveness.webp',
-    ambition: 'assets/books/ambition.webp',
-    silence: 'assets/books/silence.webp',
-    gratitude: 'assets/books/gratitude.webp',
+    happiness: '/assets/books/happiness.webp',
+    sorrow: '/assets/books/sorrow.webp',
+    lessons: '/assets/books/lessons.webp',
+    courage: '/assets/books/courage.webp',
+    solitude: '/assets/books/solitude.webp',
+    wonder: '/assets/books/wonder.webp',
+    memory: '/assets/books/memory.webp',
+    patience: '/assets/books/patience.webp',
+    forgiveness: '/assets/books/forgiveness.webp',
+    ambition: '/assets/books/ambition.webp',
+    silence: '/assets/books/silence.webp',
+    gratitude: '/assets/books/gratitude.webp',
   };
 
   const CROP_KEYS = [
@@ -25,7 +25,7 @@
     {
       id: 'happiness',
       cropKey: 'happiness',
-      coverUrl: 'assets/books/happiness.webp',
+      coverUrl: '/assets/books/happiness.webp',
       title: 'The Sunlit Almanac',
       romaji: 'CHAPTER 01 / HAPPINESS',
       year: 1958,
@@ -91,6 +91,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function normalizeAssetPath(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    if (/^(https?:|data:|blob:|\/)/i.test(s)) return s;
+    return '/' + s;
+  }
+
   function inferDecade(year) {
     const y = parseInt(year, 10) || 1980;
     if (y < 1960) return '1950s';
@@ -110,7 +117,7 @@
     return {
       id: raw.id || `post-${Date.now()}-${idx}`,
       cropKey,
-      coverUrl: String(raw.coverUrl || (cropKey && BOOK_COVERS[cropKey]) || '').replace(/^\/+/, ''),
+      coverUrl: normalizeAssetPath(raw.coverUrl || (cropKey && BOOK_COVERS[cropKey]) || ''),
       title: raw.title || fallback.title,
       romaji: raw.romaji || raw.subtitle || fallback.romaji,
       year,

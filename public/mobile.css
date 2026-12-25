@@ -1434,3 +1434,11 @@ body[data-device="mobile"] #mobile-audio-shell {
   align-items: center;
   gap: 8px;
 }
+
+.mob-yt-edit-error {
+  padding: 6px 12px 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #ffb4ab;
+}

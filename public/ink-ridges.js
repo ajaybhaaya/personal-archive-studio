@@ -383,7 +383,6 @@
       gl.uniform3f(loc.uPaper, paper[0], paper[1], paper[2]);
       gl.uniform3f(loc.uInk, inkRgb[0], inkRgb[1], inkRgb[2]);
       gl.uniform3f(loc.uSunColor, sunRgb[0], sunRgb[1], sunRgb[2]);
-      var isPortrait = aspect < 0.85;
       var sx = isPortrait ? 0.80 : o.sunPosition[0];
       var sy = isPortrait ? 0.55 : o.sunPosition[1];
       var sr = isPortrait ? o.sunSize * 0.76 : o.sunSize;
