@@ -768,13 +768,11 @@
   }
 
   function setAmbientMode(mode) {
-    ambientMode = (mode === 'rain' || mode === 'vinyl' || mode === 'piano') ? mode : 'off';
+    ambientMode = (mode === 'on' || mode === 'piano') ? 'piano' : 'off';
     if (ambientMode === 'off') {
       stopAmbientNoise();
-    } else if (ambientMode === 'piano') {
-      startAmbientPiano();
     } else {
-      startAmbientNoise(ambientMode);
+      startAmbientPiano();
     }
   }
 
@@ -975,26 +973,15 @@
         '    <button type="button" class="mob-audio-btn" id="mob-aud-next" aria-label="Next">&#9654;</button>',
         '  </div>',
         '</div>',
-        '<div class="mob-audio-extras" aria-label="Ambient mixer and sleep timer">',
+        '<div class="mob-audio-extras" aria-label="Ambient acoustic sound">',
         '  <div class="mob-extra-row">',
         '    <span class="mob-extra-label">AMBIENT</span>',
-        '    <div class="mob-extra-pills" role="group" aria-label="Ambient sound">',
-        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'off' ? ' active' : '') + '" data-mob-ambient="off">Off</button>',
-        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'rain' ? ' active' : '') + '" data-mob-ambient="rain">Rain</button>',
-        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'vinyl' ? ' active' : '') + '" data-mob-ambient="vinyl">Vinyl</button>',
-        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'piano' ? ' active' : '') + '" data-mob-ambient="piano">Piano</button>',
-        '    </div>',
+        '    <button type="button" class="mob-ambient-toggle' + (ambientMode === 'piano' ? ' active' : '') + '" id="mob-ambient-toggle" role="switch" aria-checked="' + (ambientMode === 'piano' ? 'true' : 'false') + '" aria-label="Toggle ambient acoustic sound">',
+        '      <span class="mob-ambient-knob"></span>',
+        '    </button>',
+        '    <span class="mob-ambient-state" id="mob-ambient-state">' + (ambientMode === 'piano' ? 'On' : 'Off') + '</span>',
         '    <input type="range" class="mob-ambient-vol" id="mob-ambient-vol" min="0" max="100" value="' + Math.round(ambientVolume * 100) + '" aria-label="Ambient volume" />',
-        '  </div>',
-        '  <div class="mob-extra-row">',
-        '    <span class="mob-extra-label">SLEEP</span>',
-        '    <div class="mob-extra-pills" role="group" aria-label="Sleep timer">',
-        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 0 ? ' active' : '') + '" data-mob-sleep="0">Off</button>',
-        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 5 ? ' active' : '') + '" data-mob-sleep="5">5m</button>',
-        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 15 ? ' active' : '') + '" data-mob-sleep="15">15m</button>',
-        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 30 ? ' active' : '') + '" data-mob-sleep="30">30m</button>',
-        '    </div>',
-        '    <span class="mob-sleep-badge" id="mob-sleep-remaining"' + (sleepMinutes > 0 && sleepEndsAt > Date.now() ? '' : ' hidden') + '>' + (sleepMinutes > 0 && sleepEndsAt > Date.now() ? formatSleepRemaining(sleepEndsAt - Date.now()) : '') + '</span>',
+        '    <span class="mob-ambient-pct" id="mob-ambient-pct">' + Math.round(ambientVolume * 100) + '%</span>',
         '  </div>',
         '</div>',
         '<div class="mob-audio-grid">' + cardsHtml + '</div>'
@@ -1113,29 +1100,27 @@
         });
       });
 
-      shell.querySelectorAll('[data-mob-ambient]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var mode = btn.getAttribute('data-mob-ambient');
-          setAmbientMode(mode);
-          shell.querySelectorAll('[data-mob-ambient]').forEach(function (b) {
-            b.classList.toggle('active', b === btn);
-          });
-        });
-      });
-
-      var ambVol = shell.querySelector('#mob-ambient-vol');
-      if (ambVol) {
-        ambVol.addEventListener('input', function () {
-          updateAmbientVolume(parseInt(ambVol.value, 10) / 100);
+      var ambToggle = shell.querySelector('#mob-ambient-toggle');
+      var ambState = shell.querySelector('#mob-ambient-state');
+      if (ambToggle) {
+        ambToggle.addEventListener('click', function () {
+          var nextOn = ambientMode !== 'piano';
+          setAmbientMode(nextOn ? 'piano' : 'off');
+          ambToggle.classList.toggle('active', nextOn);
+          ambToggle.setAttribute('aria-checked', nextOn ? 'true' : 'false');
+          if (ambState) ambState.textContent = nextOn ? 'On' : 'Off';
         });
       }
 
-      shell.querySelectorAll('[data-mob-sleep]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var mins = parseInt(btn.getAttribute('data-mob-sleep'), 10) || 0;
-          setSleepTimer(mins);
+      var ambVol = shell.querySelector('#mob-ambient-vol');
+      var ambPct = shell.querySelector('#mob-ambient-pct');
+      if (ambVol) {
+        ambVol.addEventListener('input', function () {
+          var v = Math.max(0, Math.min(100, parseInt(ambVol.value, 10) || 0));
+          updateAmbientVolume(v / 100);
+          if (ambPct) ambPct.textContent = v + '%';
         });
-      });
+      }
     }
 
     stopAllPlaybackHook = function () {
@@ -1252,7 +1237,7 @@
       }
       return;
     }
-    if (stageWrap.querySelector('#mob-books-search-trigger')) return;
+    if (booksSec.querySelector('#mob-books-search-trigger')) return;
 
     var trigger = document.createElement('button');
     trigger.type = 'button';
@@ -1261,7 +1246,7 @@
     trigger.setAttribute('aria-label', 'Search books');
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>';
-    stageWrap.appendChild(trigger);
+    booksSec.appendChild(trigger);
 
     var modal = document.createElement('div');
     modal.id = 'mob-books-search-modal';

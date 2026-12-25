@@ -1650,23 +1650,31 @@ body[data-device="mobile"] .mob-books-search {
 }
 
 /* ==========================================================================
-   v1.1.0 Mobile Audio Ambient Mixer & Sleep Timer
+   v1.1.3 Mobile Ambient Acoustic Toggle & Constrained Volume Slider
    ========================================================================== */
 .mob-audio-extras {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
   border-radius: 14px;
   padding: 10px 12px;
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(20, 20, 20, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .mob-extra-row {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .mob-extra-label {
@@ -1675,59 +1683,70 @@ body[data-device="mobile"] .mob-books-search {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(20, 20, 20, 0.6);
-  width: 52px;
   flex-shrink: 0;
 }
 
-.mob-extra-pills {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.mob-extra-pill {
-  appearance: none;
-  border: 1px solid rgba(20, 20, 20, 0.16);
-  background: #F4F2ED;
-  color: #141414;
+.mob-ambient-toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
   border-radius: 999px;
-  min-height: 26px;
-  padding: 0 9px;
+  border: 1px solid rgba(20, 20, 20, 0.2);
+  background: rgba(20, 20, 20, 0.12);
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.mob-ambient-toggle .mob-ambient-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s ease;
+}
+
+.mob-ambient-toggle.active {
+  background: #141414;
+  border-color: #141414;
+}
+
+.mob-ambient-toggle.active .mob-ambient-knob {
+  transform: translateX(18px);
+}
+
+.mob-ambient-state {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  cursor: pointer;
-}
-
-.mob-extra-pill.active {
-  background: #141414;
-  border-color: #141414;
-  color: #F4F2ED;
+  color: #141414;
+  width: 24px;
+  flex-shrink: 0;
 }
 
 .mob-ambient-vol {
-  flex: 1;
-  min-width: 56px;
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
   accent-color: #141414;
   cursor: pointer;
 }
 
-.mob-sleep-badge {
-  margin-left: auto;
+.mob-ambient-pct {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10px;
-  font-weight: 500;
-  color: #141414;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(20, 20, 20, 0.08);
-  white-space: nowrap;
-}
-
-.mob-sleep-badge[hidden] {
-  display: none;
+  font-size: 9.5px;
+  color: rgba(20, 20, 20, 0.72);
+  width: 30px;
+  text-align: right;
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1737,7 +1756,8 @@ body[data-device="mobile"] .mob-books-search {
   position: fixed;
   top: max(14px, env(safe-area-inset-top, 14px));
   right: max(16px, env(safe-area-inset-right, 16px));
-  z-index: 60;
+  z-index: 120;
+  pointer-events: auto;
   width: 36px;
   height: 36px;
   border-radius: 999px;
