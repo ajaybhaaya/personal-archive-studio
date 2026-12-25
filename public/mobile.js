@@ -657,21 +657,39 @@
   /* ========================================================================
      Ambient Noise Mixer & Sleep Timer State
      ======================================================================== */
-  var ambientMode = 'off'; // 'off' | 'rain' | 'vinyl'
+  var ambientMode = 'off'; // 'off' | 'rain' | 'vinyl' | 'piano'
   var ambientVolume = 0.35;
   var ambientNodes = null;
+  var ambientAudioEl = null;
   var sleepMinutes = 0; // 0 | 5 | 15 | 30
   var sleepEndsAt = 0;
   var sleepInterval = null;
   var stopAllPlaybackHook = null;
 
   function stopAmbientNoise() {
+    if (ambientAudioEl) {
+      try { ambientAudioEl.pause(); } catch (_) {}
+    }
     if (!ambientNodes) return;
     try { if (ambientNodes.src) ambientNodes.src.stop(); } catch (_) {}
     try { if (ambientNodes.gain) ambientNodes.gain.disconnect(); } catch (_) {}
     try { if (ambientNodes.filter) ambientNodes.filter.disconnect(); } catch (_) {}
     try { if (ambientNodes.src) ambientNodes.src.disconnect(); } catch (_) {}
     ambientNodes = null;
+  }
+
+  function startAmbientPiano() {
+    stopAmbientNoise();
+    try {
+      if (!ambientAudioEl) {
+        ambientAudioEl = new Audio('/assets/mobile/ambient-piano.mp3');
+        ambientAudioEl.loop = true;
+        ambientAudioEl.preload = 'auto';
+      }
+      ambientAudioEl.volume = Math.max(0, Math.min(1, ambientVolume));
+      var p = ambientAudioEl.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (_) {}
   }
 
   function startAmbientNoise(mode) {
@@ -738,6 +756,9 @@
 
   function updateAmbientVolume(vol) {
     ambientVolume = Math.max(0, Math.min(1, Number(vol) || 0));
+    if (ambientAudioEl) {
+      try { ambientAudioEl.volume = ambientVolume; } catch (_) {}
+    }
     if (ambientNodes && ambientNodes.gain && audioCtx) {
       var scaled = ambientNodes.mode === 'rain' ? ambientVolume * 0.35 : ambientVolume * 0.5;
       try {
@@ -747,9 +768,11 @@
   }
 
   function setAmbientMode(mode) {
-    ambientMode = (mode === 'rain' || mode === 'vinyl') ? mode : 'off';
+    ambientMode = (mode === 'rain' || mode === 'vinyl' || mode === 'piano') ? mode : 'off';
     if (ambientMode === 'off') {
       stopAmbientNoise();
+    } else if (ambientMode === 'piano') {
+      startAmbientPiano();
     } else {
       startAmbientNoise(ambientMode);
     }
@@ -959,6 +982,7 @@
         '      <button type="button" class="mob-extra-pill' + (ambientMode === 'off' ? ' active' : '') + '" data-mob-ambient="off">Off</button>',
         '      <button type="button" class="mob-extra-pill' + (ambientMode === 'rain' ? ' active' : '') + '" data-mob-ambient="rain">Rain</button>',
         '      <button type="button" class="mob-extra-pill' + (ambientMode === 'vinyl' ? ' active' : '') + '" data-mob-ambient="vinyl">Vinyl</button>',
+        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'piano' ? ' active' : '') + '" data-mob-ambient="piano">Piano</button>',
         '    </div>',
         '    <input type="range" class="mob-ambient-vol" id="mob-ambient-vol" min="0" max="100" value="' + Math.round(ambientVolume * 100) + '" aria-label="Ambient volume" />',
         '  </div>',
