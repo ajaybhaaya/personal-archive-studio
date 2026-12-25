@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-archive-studio-v1.1.6';
+const CACHE_NAME = 'personal-archive-studio-v1.1.7';
 const CORE_ASSETS = [
   '/',
   '/index.html',

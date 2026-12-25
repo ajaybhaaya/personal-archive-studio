@@ -96,7 +96,6 @@
     if (nextEl) {
       nextEl.removeAttribute('hidden');
       nextEl.removeAttribute('aria-hidden');
-      void nextEl.offsetWidth;
       nextEl.classList.add('active');
     }
 
@@ -118,14 +117,16 @@
       window.location.hash = nextCfg.hash;
     }
 
-    try {
-      nextCfg.getApi()?.onShow?.();
-    } catch (err) {
-      console.error(`[app] Error in ${nextKey}.onShow():`, err);
-    }
+    requestAnimationFrame(() => {
+      try {
+        nextCfg.getApi()?.onShow?.();
+      } catch (err) {
+        console.error(`[app] Error in ${nextKey}.onShow():`, err);
+      }
+    });
 
     if (window.ArchiveAuth && window.ArchiveAuth.logVisit) {
-      window.ArchiveAuth.logVisit(nextKey);
+      setTimeout(() => window.ArchiveAuth.logVisit(nextKey), 0);
     }
 
     window.requestAnimationFrame(() => {
