@@ -471,9 +471,16 @@
     document.body.appendChild(nav);
 
     function hapticTick(ms) {
+      var dur = Math.max(5, Math.min(40, parseInt(ms, 10) || 12));
+      try {
+        if (window.PASBridge && typeof window.PASBridge.vibrate === 'function') {
+          window.PASBridge.vibrate(dur);
+          return;
+        }
+      } catch (_) {}
       try {
         if (navigator && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(ms || 10);
+          navigator.vibrate(dur);
         }
       } catch (_) {}
     }

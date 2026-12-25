@@ -3,6 +3,23 @@
    Activated only when body[data-device="mobile"]
    ========================================================================== */
 
+body[data-device="mobile"],
+body[data-device="mobile"] *,
+body[data-device="mobile"] *::before,
+body[data-device="mobile"] *::after {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+body[data-device="mobile"] button,
+body[data-device="mobile"] a,
+body[data-device="mobile"] [role="button"],
+body[data-device="mobile"] .mobile-nav-btn {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
 #mobile-home-shell,
 .mobile-bottom-nav {
   display: none;
