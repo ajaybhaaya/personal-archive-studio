@@ -1861,3 +1861,81 @@ body[data-device="mobile"] .mob-books-search {
   border: 1px solid rgba(20, 20, 20, 0.1);
   border-radius: 10px;
 }
+
+/* ==========================================================================
+   v1.1.2 In-App APK Updater Drawer & Progress Bar
+   ========================================================================== */
+.mob-update-drawer {
+  padding: 12px 14px 14px;
+  border-top: 1px solid rgba(20, 20, 20, 0.08);
+  background: rgba(244, 242, 237, 0.68);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mob-update-drawer[hidden],
+.mob-update-dl-btn[hidden],
+.mob-update-progress[hidden] {
+  display: none !important;
+}
+
+.mob-update-msg {
+  font-family: 'Manrope', sans-serif;
+  font-size: 12.5px;
+  color: #141414;
+  line-height: 1.4;
+}
+
+.mob-update-dl-btn {
+  appearance: none;
+  border: none;
+  border-radius: 10px;
+  background: #141414;
+  color: #F4F2ED;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  cursor: pointer;
+  width: 100%;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.mob-update-dl-btn:active {
+  transform: scale(0.98);
+}
+
+.mob-update-dl-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.mob-update-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mob-update-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.12);
+  overflow: hidden;
+}
+
+.mob-update-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #141414;
+  transition: width 0.18s ease;
+}
+
+.mob-update-pct {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: rgba(20, 20, 20, 0.72);
+}

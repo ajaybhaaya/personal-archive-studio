@@ -471,7 +471,7 @@
     document.body.appendChild(nav);
 
     function hapticTick(ms) {
-      var dur = Math.max(5, Math.min(40, parseInt(ms, 10) || 12));
+      var dur = Math.max(12, Math.min(50, parseInt(ms, 10) || 18));
       try {
         if (window.PASBridge && typeof window.PASBridge.vibrate === 'function') {
           window.PASBridge.vibrate(dur);
@@ -1785,7 +1785,15 @@
       '      <div class="mob-acct-drawer" id="mob-drw-plan" hidden>Active Membership · Full Archive Read Access</div>',
       '      <button type="button" class="mob-acct-row" data-mob-drawer="mob-drw-team"><span class="mob-acct-row-title">Editorial Team</span><span class="mob-acct-row-sub">Active</span></button>',
       '      <div class="mob-acct-drawer" id="mob-drw-team" hidden>Signed in as ' + escapeHtml(name) + ' (' + escapeHtml(email) + ')</div>',
-      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">v1.1.0</span></button>',
+      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">Check</span></button>',
+      '      <div class="mob-update-drawer" id="mob-update-drawer" hidden>',
+      '        <div class="mob-update-msg" id="mob-update-msg"></div>',
+      '        <button type="button" class="mob-update-dl-btn" id="mob-update-dl-btn" hidden>Download &amp; Install</button>',
+      '        <div class="mob-update-progress" id="mob-update-progress" hidden>',
+      '          <div class="mob-update-bar-track"><div class="mob-update-bar-fill" id="mob-update-bar-fill" style="width:0%"></div></div>',
+      '          <div class="mob-update-pct" id="mob-update-pct">Preparing…</div>',
+      '        </div>',
+      '      </div>',
       '      <button type="button" class="mob-acct-row" id="mob-copy-key"><span class="mob-acct-row-title">Studio Sync Key</span><span class="mob-acct-row-sub" id="mob-copy-key-lbl">' + escapeHtml(syncKey) + '</span></button>',
       '    </div>',
       '  </section>',
@@ -1899,22 +1907,94 @@
       setTimeout(function () { lbl.textContent = syncKey; }, 1400);
     });
 
+    function getInstalledAppVersion() {
+      try {
+        if (window.PASBridge && typeof window.PASBridge.getAppVersion === 'function') {
+          var v = String(window.PASBridge.getAppVersion() || '').trim();
+          if (v) return v;
+        }
+      } catch (_) {}
+      var m = String(navigator.userAgent || '').match(/PersonalArchiveAndroid\/([\d.]+)/);
+      return m ? m[1] : '1.1.2';
+    }
+
     var checkUpdateBtn = shell.querySelector('#mob-check-update');
     var checkUpdateLbl = shell.querySelector('#mob-check-update-lbl');
+    var updateDrawer = shell.querySelector('#mob-update-drawer');
+    var updateMsg = shell.querySelector('#mob-update-msg');
+    var updateDlBtn = shell.querySelector('#mob-update-dl-btn');
+    var updateProgWrap = shell.querySelector('#mob-update-progress');
+    var updateBarFill = shell.querySelector('#mob-update-bar-fill');
+    var updatePct = shell.querySelector('#mob-update-pct');
+    var pendingApkUrl = '';
+
+    window.__pasUpdateProgress = function (pct, msg) {
+      if (!updateDrawer || !updateProgWrap || !updateBarFill || !updatePct) return;
+      updateDrawer.hidden = false;
+      updateProgWrap.hidden = false;
+      if (pct < 0) {
+        updateBarFill.style.width = '0%';
+        updatePct.textContent = msg || 'Download failed.';
+        if (updateDlBtn) { updateDlBtn.hidden = false; updateDlBtn.disabled = false; updateDlBtn.textContent = 'Retry Download'; }
+        if (checkUpdateLbl) checkUpdateLbl.textContent = 'Retry';
+        return;
+      }
+      var safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+      updateBarFill.style.width = safePct + '%';
+      updatePct.textContent = msg || (safePct + '%');
+      if (safePct >= 100 && checkUpdateLbl) {
+        checkUpdateLbl.textContent = 'Installing…';
+      }
+    };
+
+    if (updateDlBtn) {
+      updateDlBtn.addEventListener('click', function () {
+        if (!pendingApkUrl) return;
+        hapticTick(18);
+        updateDlBtn.disabled = true;
+        updateDlBtn.textContent = 'Downloading…';
+        updateProgWrap.hidden = false;
+        updateBarFill.style.width = '0%';
+        updatePct.textContent = 'Connecting…';
+
+        if (window.PASBridge && typeof window.PASBridge.downloadAndInstallApk === 'function') {
+          window.PASBridge.downloadAndInstallApk(pendingApkUrl);
+          return;
+        }
+        // Fallback for mobile web browsers or older APKs without native downloader
+        window.location.href = pendingApkUrl;
+        updatePct.textContent = 'Download started in browser.';
+        setTimeout(function () {
+          updateDlBtn.disabled = false;
+          updateDlBtn.textContent = 'Download & Install';
+        }, 2500);
+      });
+    }
+
     if (checkUpdateBtn && checkUpdateLbl) {
+      var initialVer = getInstalledAppVersion();
+      checkUpdateLbl.textContent = 'v' + initialVer;
       checkUpdateBtn.addEventListener('click', async function () {
-        var currentVer = '1.1.0';
-        checkUpdateLbl.textContent = 'Checking...';
+        hapticTick(14);
+        var currentVer = getInstalledAppVersion();
+        checkUpdateLbl.textContent = 'Checking…';
         try {
           var res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
           var data = await res.json();
           if (data && data.version && data.version !== currentVer) {
-            checkUpdateLbl.textContent = 'Update v' + data.version;
-            if (window.confirm('New version v' + data.version + ' is available. Download and install now?')) {
-              window.open(data.apkUrl || data.releaseUrl || GH_RELEASE_URL, '_blank', 'noopener');
+            pendingApkUrl = data.apkUrl || data.releaseUrl || GH_RELEASE_URL;
+            checkUpdateLbl.textContent = 'v' + data.version + ' available';
+            if (updateDrawer && updateMsg && updateDlBtn) {
+              updateDrawer.hidden = false;
+              updateMsg.textContent = 'New version v' + data.version + ' is available (current: v' + currentVer + ').';
+              updateDlBtn.hidden = false;
+              updateDlBtn.disabled = false;
+              updateDlBtn.textContent = 'Download & Install';
+              if (updateProgWrap) updateProgWrap.hidden = true;
             }
           } else {
             checkUpdateLbl.textContent = 'Up to date · v' + currentVer;
+            if (updateDrawer) updateDrawer.hidden = true;
           }
         } catch (_) {
           checkUpdateLbl.textContent = 'Check failed';
