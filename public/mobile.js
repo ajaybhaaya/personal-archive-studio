@@ -258,9 +258,12 @@
       '    <p class="mob-body">Open any of the twelve books to read chapters and lived reflections, or pull a vinyl record from the wall to listen.</p>',
       '  </div>',
       '  <div class="mob-card is-ink" style="background:#0d0d0d !important;color:#ffffff !important;border-color:#0d0d0d !important;">',
-      '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">',
+      '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">',
       '      <span class="mob-kicker" style="color:#ffffff !important;opacity:0.9 !important;">STUDIO MARGIN NOTE</span>',
-      '      <button type="button" class="mob-pill-btn" id="mob-quote-next" style="min-height:28px;padding:4px 10px;background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(255,255,255,0.4);">Next Quote</button>',
+      '      <div style="display:flex;align-items:center;gap:6px;">',
+      '        <button type="button" class="mob-pill-btn" id="mob-quote-share" style="min-height:28px;padding:4px 10px;background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(255,255,255,0.4);">Share</button>',
+      '        <button type="button" class="mob-pill-btn" id="mob-quote-next" style="min-height:28px;padding:4px 10px;background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(255,255,255,0.4);">Next Quote</button>',
+      '      </div>',
       '    </div>',
       '    <blockquote class="mob-quote" id="mob-quote-text" style="color:#ffffff !important;opacity:1 !important;">' + ARCHIVE_QUOTES[0].text + '</blockquote>',
       '    <cite class="mob-kicker" id="mob-quote-author" style="font-style:normal;color:#e8e6e1 !important;opacity:0.92 !important;">' + ARCHIVE_QUOTES[0].author + '</cite>',
@@ -319,6 +322,13 @@
         quoteIdx = (quoteIdx + 1) % ARCHIVE_QUOTES.length;
         shell.querySelector('#mob-quote-text').textContent = ARCHIVE_QUOTES[quoteIdx].text;
         shell.querySelector('#mob-quote-author').textContent = ARCHIVE_QUOTES[quoteIdx].author;
+      });
+    }
+
+    var quoteShareBtn = shell.querySelector('#mob-quote-share');
+    if (quoteShareBtn) {
+      quoteShareBtn.addEventListener('click', function () {
+        shareQuoteCard(ARCHIVE_QUOTES[quoteIdx], quoteShareBtn);
       });
     }
 
@@ -507,6 +517,308 @@
     if (existing) existing.remove();
   }
 
+  /* ========================================================================
+     Shareable Quote Card (1080×1080 PNG on offscreen canvas)
+     ======================================================================== */
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var words = String(text || '').split(/\s+/).filter(Boolean);
+    var lines = [];
+    var current = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = current ? (current + ' ' + words[i]) : words[i];
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = words[i];
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function renderQuoteCardCanvas(quoteObj) {
+    var size = 1080;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(56, 56, size - 112, size - 112);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+    ctx.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText('STUDIO MARGIN NOTE', size / 2, 138);
+
+    var text = (quoteObj && quoteObj.text) || ARCHIVE_QUOTES[0].text;
+    var author = (quoteObj && quoteObj.author) || ARCHIVE_QUOTES[0].author;
+
+    var fontSize = text.length > 130 ? 48 : (text.length > 90 ? 54 : 62);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic 400 ' + fontSize + 'px "Newsreader", Georgia, serif';
+    var lines = wrapCanvasText(ctx, text, size - 200);
+    var lineHeight = Math.round(fontSize * 1.42);
+    var totalH = lines.length * lineHeight;
+    var startY = (size / 2) - (totalH / 2) + (lineHeight / 2) - 24;
+    for (var i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], size / 2, startY + i * lineHeight);
+    }
+
+    ctx.fillStyle = 'rgba(232, 230, 225, 0.85)';
+    ctx.font = '400 24px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(author, size / 2, Math.min(size - 200, startY + totalH + 54));
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.beginPath();
+    ctx.moveTo(size / 2 - 48, size - 148);
+    ctx.lineTo(size / 2 + 48, size - 148);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.font = '400 21px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText('Personal Archive Studio', size / 2, size - 110);
+
+    return canvas;
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  async function shareQuoteCard(quoteObj, btn) {
+    var origLabel = btn ? btn.textContent : 'Share';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Preparing…';
+    }
+    try {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+      var canvas = renderQuoteCardCanvas(quoteObj);
+      if (!canvas) throw new Error('Canvas unavailable');
+      var blob = await new Promise(function (resolve) {
+        canvas.toBlob(resolve, 'image/png');
+      });
+      if (!blob) throw new Error('Export failed');
+      var file = null;
+      try {
+        file = new File([blob], 'archive-quote.png', { type: 'image/png' });
+      } catch (_) {}
+
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Personal Archive Studio',
+            text: (quoteObj && quoteObj.text) || ''
+          });
+          if (btn) btn.textContent = 'Shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            if (btn) btn.textContent = origLabel;
+          } else {
+            downloadBlob(blob, 'archive-quote.png');
+            if (btn) btn.textContent = 'Saved PNG';
+          }
+        }
+      } else {
+        downloadBlob(blob, 'archive-quote.png');
+        if (btn) btn.textContent = 'Saved PNG';
+      }
+    } catch (_) {
+      if (btn) btn.textContent = 'Failed';
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        setTimeout(function () {
+          if (btn && btn.textContent !== origLabel) btn.textContent = origLabel;
+        }, 1600);
+      }
+    }
+  }
+
+  /* ========================================================================
+     Ambient Noise Mixer & Sleep Timer State
+     ======================================================================== */
+  var ambientMode = 'off'; // 'off' | 'rain' | 'vinyl'
+  var ambientVolume = 0.35;
+  var ambientNodes = null;
+  var sleepMinutes = 0; // 0 | 5 | 15 | 30
+  var sleepEndsAt = 0;
+  var sleepInterval = null;
+  var stopAllPlaybackHook = null;
+
+  function stopAmbientNoise() {
+    if (!ambientNodes) return;
+    try { if (ambientNodes.src) ambientNodes.src.stop(); } catch (_) {}
+    try { if (ambientNodes.gain) ambientNodes.gain.disconnect(); } catch (_) {}
+    try { if (ambientNodes.filter) ambientNodes.filter.disconnect(); } catch (_) {}
+    try { if (ambientNodes.src) ambientNodes.src.disconnect(); } catch (_) {}
+    ambientNodes = null;
+  }
+
+  function startAmbientNoise(mode) {
+    stopAmbientNoise();
+    if (!mode || mode === 'off') return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      var sr = audioCtx.sampleRate || 44100;
+      var dur = 3;
+      var bufLen = sr * dur;
+      var buf = audioCtx.createBuffer(1, bufLen, sr);
+      var data = buf.getChannelData(0);
+
+      if (mode === 'rain') {
+        var lastOut = 0;
+        for (var i = 0; i < bufLen; i++) {
+          var white = Math.random() * 2 - 1;
+          lastOut = (lastOut + (0.04 * white)) / 1.04;
+          data[i] = lastOut * 2.4;
+        }
+      } else {
+        // subtle vinyl hiss + sparse soft crackle pops
+        var prev = 0;
+        for (var j = 0; j < bufLen; j++) {
+          var n = (Math.random() * 2 - 1) * 0.045;
+          prev = prev * 0.85 + n * 0.15;
+          var pop = 0;
+          if (Math.random() < 0.00045) {
+            pop = (Math.random() * 2 - 1) * 0.42;
+          }
+          data[j] = prev + pop;
+        }
+      }
+
+      var src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      var filter = audioCtx.createBiquadFilter();
+      if (mode === 'rain') {
+        filter.type = 'lowpass';
+        filter.frequency.value = 950;
+      } else {
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.6;
+      }
+
+      var gain = audioCtx.createGain();
+      var scaled = mode === 'rain' ? ambientVolume * 0.35 : ambientVolume * 0.5;
+      gain.gain.setValueAtTime(Math.max(0, scaled), audioCtx.currentTime);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start();
+      ambientNodes = { src: src, filter: filter, gain: gain, mode: mode };
+    } catch (_) {}
+  }
+
+  function updateAmbientVolume(vol) {
+    ambientVolume = Math.max(0, Math.min(1, Number(vol) || 0));
+    if (ambientNodes && ambientNodes.gain && audioCtx) {
+      var scaled = ambientNodes.mode === 'rain' ? ambientVolume * 0.35 : ambientVolume * 0.5;
+      try {
+        ambientNodes.gain.gain.setTargetAtTime(Math.max(0, scaled), audioCtx.currentTime, 0.04);
+      } catch (_) {}
+    }
+  }
+
+  function setAmbientMode(mode) {
+    ambientMode = (mode === 'rain' || mode === 'vinyl') ? mode : 'off';
+    if (ambientMode === 'off') {
+      stopAmbientNoise();
+    } else {
+      startAmbientNoise(ambientMode);
+    }
+  }
+
+  function formatSleepRemaining(ms) {
+    var totalSec = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function clearSleepTimer() {
+    sleepMinutes = 0;
+    sleepEndsAt = 0;
+    if (sleepInterval) {
+      clearInterval(sleepInterval);
+      sleepInterval = null;
+    }
+  }
+
+  function syncSleepUI(root) {
+    var scope = root || document.getElementById('mobile-audio-shell');
+    if (!scope) return;
+    var badge = scope.querySelector('#mob-sleep-remaining');
+    scope.querySelectorAll('[data-mob-sleep]').forEach(function (b) {
+      var mins = parseInt(b.getAttribute('data-mob-sleep'), 10) || 0;
+      b.classList.toggle('active', mins === sleepMinutes);
+    });
+    if (badge) {
+      if (sleepMinutes > 0 && sleepEndsAt > Date.now()) {
+        badge.textContent = formatSleepRemaining(sleepEndsAt - Date.now());
+        badge.hidden = false;
+      } else {
+        badge.textContent = '';
+        badge.hidden = true;
+      }
+    }
+  }
+
+  function setSleepTimer(minutes) {
+    clearSleepTimer();
+    var m = parseInt(minutes, 10) || 0;
+    if (m <= 0) {
+      syncSleepUI();
+      return;
+    }
+    sleepMinutes = m;
+    sleepEndsAt = Date.now() + m * 60 * 1000;
+    syncSleepUI();
+    sleepInterval = setInterval(function () {
+      var rem = sleepEndsAt - Date.now();
+      if (rem <= 0) {
+        clearSleepTimer();
+        setAmbientMode('off');
+        if (stopAllPlaybackHook) stopAllPlaybackHook();
+        var scope = document.getElementById('mobile-audio-shell');
+        if (scope) {
+          scope.querySelectorAll('[data-mob-ambient]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-mob-ambient') === 'off');
+          });
+          syncSleepUI(scope);
+        }
+        return;
+      }
+      syncSleepUI();
+    }, 1000);
+  }
+
   function buildMobileAudio() {
     if (!isMobileMode()) return;
     var recSection = document.getElementById('section-records');
@@ -640,6 +952,27 @@
         '    <button type="button" class="mob-audio-btn" id="mob-aud-next" aria-label="Next">&#9654;</button>',
         '  </div>',
         '</div>',
+        '<div class="mob-audio-extras" aria-label="Ambient mixer and sleep timer">',
+        '  <div class="mob-extra-row">',
+        '    <span class="mob-extra-label">AMBIENT</span>',
+        '    <div class="mob-extra-pills" role="group" aria-label="Ambient sound">',
+        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'off' ? ' active' : '') + '" data-mob-ambient="off">Off</button>',
+        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'rain' ? ' active' : '') + '" data-mob-ambient="rain">Rain</button>',
+        '      <button type="button" class="mob-extra-pill' + (ambientMode === 'vinyl' ? ' active' : '') + '" data-mob-ambient="vinyl">Vinyl</button>',
+        '    </div>',
+        '    <input type="range" class="mob-ambient-vol" id="mob-ambient-vol" min="0" max="100" value="' + Math.round(ambientVolume * 100) + '" aria-label="Ambient volume" />',
+        '  </div>',
+        '  <div class="mob-extra-row">',
+        '    <span class="mob-extra-label">SLEEP</span>',
+        '    <div class="mob-extra-pills" role="group" aria-label="Sleep timer">',
+        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 0 ? ' active' : '') + '" data-mob-sleep="0">Off</button>',
+        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 5 ? ' active' : '') + '" data-mob-sleep="5">5m</button>',
+        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 15 ? ' active' : '') + '" data-mob-sleep="15">15m</button>',
+        '      <button type="button" class="mob-extra-pill' + (sleepMinutes === 30 ? ' active' : '') + '" data-mob-sleep="30">30m</button>',
+        '    </div>',
+        '    <span class="mob-sleep-badge" id="mob-sleep-remaining"' + (sleepMinutes > 0 && sleepEndsAt > Date.now() ? '' : ' hidden') + '>' + (sleepMinutes > 0 && sleepEndsAt > Date.now() ? formatSleepRemaining(sleepEndsAt - Date.now()) : '') + '</span>',
+        '  </div>',
+        '</div>',
         '<div class="mob-audio-grid">' + cardsHtml + '</div>'
       ].join('');
 
@@ -755,11 +1088,239 @@
           }
         });
       });
+
+      shell.querySelectorAll('[data-mob-ambient]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-mob-ambient');
+          setAmbientMode(mode);
+          shell.querySelectorAll('[data-mob-ambient]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      var ambVol = shell.querySelector('#mob-ambient-vol');
+      if (ambVol) {
+        ambVol.addEventListener('input', function () {
+          updateAmbientVolume(parseInt(ambVol.value, 10) / 100);
+        });
+      }
+
+      shell.querySelectorAll('[data-mob-sleep]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mins = parseInt(btn.getAttribute('data-mob-sleep'), 10) || 0;
+          setSleepTimer(mins);
+        });
+      });
     }
+
+    stopAllPlaybackHook = function () {
+      stopMobAudio();
+      if (mobYouTubeActive) {
+        mobYouTubePaused = true;
+        sendYouTubeCommand('pauseVideo');
+      }
+      if (roomToneAudio) {
+        try { roomToneAudio.pause(); } catch (_) {}
+        roomToneActive = false;
+        var homeToneBtn = document.getElementById('mob-tone-btn');
+        if (homeToneBtn) setToneBtnIcon(homeToneBtn, false);
+      }
+      renderAudioUI();
+    };
 
     activePlayMobAudio = playMobAudio;
     recSection.appendChild(shell);
     renderAudioUI();
+  }
+
+  /* ========================================================================
+     Full-Text Search on Mobile Books
+     ======================================================================== */
+  var mobBooksCache = null;
+  var mobBooksLoading = false;
+  var mobBooksObserver = null;
+
+  function loadBooksForSearch() {
+    if (mobBooksCache && mobBooksCache.length > 0) return Promise.resolve(mobBooksCache);
+    if (mobBooksLoading) return Promise.resolve(mobBooksCache || []);
+    mobBooksLoading = true;
+
+    function normalizeBookRow(row, idx) {
+      return {
+        id: row.id || ('book-' + idx),
+        title: row.title || 'Untitled',
+        romaji: row.romaji || row.subtitle || '',
+        genre: row.genre || '',
+        credit: row.credit || '',
+        synopsis: row.synopsis || '',
+        body: row.body || row.synopsis || '',
+        tags: Array.isArray(row.tags) ? row.tags : [],
+        coverUrl: row.cover_url || row.coverUrl || '',
+        cropKey: row.crop_key || row.cropKey || ''
+      };
+    }
+
+    var sb = window.ArchiveAuth && window.ArchiveAuth.getClient ? window.ArchiveAuth.getClient() : null;
+    if (sb && window.ArchiveAuth && window.ArchiveAuth.getUser && window.ArchiveAuth.getUser()) {
+      return sb
+        .from('stories')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true })
+        .then(function (res) {
+          mobBooksLoading = false;
+          if (res && !res.error && Array.isArray(res.data) && res.data.length > 0) {
+            mobBooksCache = res.data.map(normalizeBookRow);
+            return mobBooksCache;
+          }
+          return readLocalBooksCache(normalizeBookRow);
+        })
+        .catch(function () {
+          mobBooksLoading = false;
+          return readLocalBooksCache(normalizeBookRow);
+        });
+    }
+
+    mobBooksLoading = false;
+    return Promise.resolve(readLocalBooksCache(normalizeBookRow));
+  }
+
+  function readLocalBooksCache(normalizeBookRow) {
+    try {
+      var raw = localStorage.getItem('personal_archive_books_posts');
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) {
+          mobBooksCache = arr.map(normalizeBookRow);
+          return mobBooksCache;
+        }
+      }
+    } catch (_) {}
+    return mobBooksCache || [];
+  }
+
+  function getSearchSnippet(book, query) {
+    var q = query.toLowerCase();
+    var hay = String(book.body || book.synopsis || '').replace(/\s+/g, ' ').trim();
+    var idx = hay.toLowerCase().indexOf(q);
+    if (idx === -1) return String(book.synopsis || '').slice(0, 92);
+    var start = Math.max(0, idx - 26);
+    var end = Math.min(hay.length, idx + q.length + 58);
+    return (start > 0 ? '…' : '') + hay.slice(start, end).trim() + (end < hay.length ? '…' : '');
+  }
+
+  function mountMobileBooksSearch() {
+    if (!isMobileMode()) return;
+    var booksSec = document.getElementById('section-books');
+    if (!booksSec) return;
+    var stageWrap = booksSec.querySelector('.books-stage-wrap');
+    if (!stageWrap) {
+      if (!mobBooksObserver && window.MutationObserver) {
+        mobBooksObserver = new MutationObserver(function () {
+          if (booksSec.querySelector('.books-stage-wrap')) {
+            mobBooksObserver.disconnect();
+            mobBooksObserver = null;
+            mountMobileBooksSearch();
+          }
+        });
+        mobBooksObserver.observe(booksSec, { childList: true, subtree: true });
+      }
+      return;
+    }
+    if (stageWrap.querySelector('#mob-books-search')) return;
+
+    var wrap = document.createElement('div');
+    wrap.id = 'mob-books-search';
+    wrap.className = 'mob-books-search';
+    wrap.innerHTML = [
+      '<div class="mob-books-search-bar">',
+      '  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      '  <input type="search" id="mob-books-search-input" placeholder="Search titles, themes, passages…" autocomplete="off" aria-label="Search books" />',
+      '  <button type="button" id="mob-books-search-clear" class="mob-books-search-clear" aria-label="Clear search" hidden>&times;</button>',
+      '</div>',
+      '<div class="mob-books-search-results" id="mob-books-search-results" hidden></div>'
+    ].join('');
+
+    var label = stageWrap.querySelector('.books-mob-shelf-label');
+    if (label) {
+      stageWrap.insertBefore(wrap, label);
+    } else {
+      stageWrap.insertBefore(wrap, stageWrap.firstChild);
+    }
+
+    var input = wrap.querySelector('#mob-books-search-input');
+    var clearBtn = wrap.querySelector('#mob-books-search-clear');
+    var resultsEl = wrap.querySelector('#mob-books-search-results');
+
+    function closeResults() {
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+    }
+
+    async function runSearch() {
+      var q = String(input.value || '').trim();
+      clearBtn.hidden = !q;
+      if (!q) {
+        closeResults();
+        return;
+      }
+      var books = await loadBooksForSearch();
+      var tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+      var matches = books.filter(function (b) {
+        var hay = [b.title, b.romaji, b.genre, b.credit, (b.tags || []).join(' '), b.synopsis, b.body]
+          .join(' ')
+          .toLowerCase();
+        return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      });
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = '<div class="mob-search-empty">No matching books found for “' + escapeHtml(q) + '”.</div>';
+        resultsEl.hidden = false;
+        return;
+      }
+
+      resultsEl.innerHTML = [
+        '<div class="mob-search-count">' + matches.length + (matches.length === 1 ? ' match' : ' matches') + '</div>',
+        matches.map(function (b, i) {
+          var meta = [b.genre, b.romaji].filter(Boolean).join(' · ');
+          return [
+            '<button type="button" class="mob-search-item" data-mob-book-idx="' + i + '">',
+            '  <div class="mob-search-title">' + escapeHtml(b.title) + '</div>',
+            meta ? '  <div class="mob-search-meta">' + escapeHtml(meta) + '</div>' : '',
+            '  <div class="mob-search-snippet">' + escapeHtml(getSearchSnippet(b, q)) + '</div>',
+            '</button>'
+          ].join('');
+        }).join('')
+      ].join('');
+      resultsEl.hidden = false;
+
+      resultsEl.querySelectorAll('[data-mob-book-idx]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-mob-book-idx'), 10);
+          var book = matches[idx];
+          if (!book) return;
+          closeResults();
+          input.blur();
+          if (window.ArchiveDashboard && window.ArchiveDashboard.recordReadingHistory) {
+            window.ArchiveDashboard.recordReadingHistory(book);
+          }
+          openBookReader(book);
+        });
+      });
+    }
+
+    input.addEventListener('focus', function () {
+      loadBooksForSearch();
+      if (input.value.trim()) runSearch();
+    });
+    input.addEventListener('input', runSearch);
+    clearBtn.addEventListener('click', function () {
+      input.value = '';
+      clearBtn.hidden = true;
+      closeResults();
+      input.focus();
+    });
   }
 
   function init() {
@@ -770,15 +1331,18 @@
       if (isMobileMode()) {
         var homeEl = document.getElementById('section-home');
         if (homeEl && !homeEl.querySelector('#mobile-home-shell')) buildMobileHome(homeEl);
+        mountMobileBooksSearch();
       }
       syncBottomNavActive(e && e.detail ? e.detail.section : undefined);
     });
     window.addEventListener('archive:dashboard-closed', function () { syncBottomNavActive(); });
     window.addEventListener('archive:auth-changed', function () {
+      mobBooksCache = null;
       if (isMobileMode()) {
         var homeEl = document.getElementById('section-home');
         if (homeEl) buildMobileHome(homeEl);
         buildMobileAudio();
+        mountMobileBooksSearch();
       }
       mountDesktopDownloadSection();
       syncBottomNavActive();
@@ -788,6 +1352,7 @@
         var homeEl = document.getElementById('section-home');
         if (homeEl) buildMobileHome(homeEl);
         buildMobileAudio();
+        mountMobileBooksSearch();
         syncBottomNavActive();
       }
     });
@@ -795,6 +1360,7 @@
       var homeEl = document.getElementById('section-home');
       if (homeEl) buildMobileHome(homeEl);
       buildMobileAudio();
+      mountMobileBooksSearch();
     }
     mountDesktopDownloadSection();
   }
@@ -862,6 +1428,66 @@
     }).join('');
   }
 
+  var READER_PREFS_KEY = 'pas_reader_prefs_v1';
+  var MOB_BOOK_PROGRESS_KEY = 'pas_mob_book_progress_v1';
+
+  function loadReaderPrefs() {
+    var defaults = { fontSize: 18, font: 'serif' };
+    try {
+      var raw = localStorage.getItem(READER_PREFS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          var size = parseInt(parsed.fontSize, 10);
+          var fontVal = parsed.font || parsed.fontFamily || 'serif';
+          return Object.assign({}, defaults, parsed, {
+            fontSize: (!isNaN(size) && size >= 14 && size <= 22) ? size : Math.max(14, Math.min(22, size || 18)),
+            font: fontVal === 'sans' ? 'sans' : 'serif'
+          });
+        }
+      }
+    } catch (_) {}
+    return defaults;
+  }
+
+  function saveReaderPrefs(patch) {
+    try {
+      var cur = {};
+      var raw = localStorage.getItem(READER_PREFS_KEY);
+      if (raw) cur = JSON.parse(raw) || {};
+      var next = Object.assign({}, cur, patch);
+      localStorage.setItem(READER_PREFS_KEY, JSON.stringify(next));
+      return next;
+    } catch (_) {
+      return patch;
+    }
+  }
+
+  function loadMobBookProgress(bookId) {
+    try {
+      var raw = localStorage.getItem(MOB_BOOK_PROGRESS_KEY);
+      if (!raw) return null;
+      var map = JSON.parse(raw);
+      return (map && bookId && map[bookId]) || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveMobBookProgress(bookId, chapter, scrollTop) {
+    if (!bookId) return;
+    try {
+      var raw = localStorage.getItem(MOB_BOOK_PROGRESS_KEY);
+      var map = raw ? (JSON.parse(raw) || {}) : {};
+      map[bookId] = {
+        chapter: Math.max(0, chapter || 0),
+        scrollTop: Math.max(0, Math.round(scrollTop || 0)),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(MOB_BOOK_PROGRESS_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
   function openBookReader(post) {
     var reader = document.getElementById('mobile-book-reader');
     if (!reader) {
@@ -870,7 +1496,20 @@
       document.body.appendChild(reader);
     }
     var chapters = splitBookIntoChapters(post);
-    var chIdx = 0;
+    var saved = loadMobBookProgress(post.id);
+    var chIdx = saved ? Math.max(0, Math.min(chapters.length - 1, parseInt(saved.chapter, 10) || 0)) : 0;
+    var pendingRestoreScroll = saved ? Math.max(0, parseInt(saved.scrollTop, 10) || 0) : 0;
+    var prefs = loadReaderPrefs();
+    var scrollSaveTimer = null;
+
+    function applyTypography(articleEl, sizeEl, fontBtn) {
+      if (articleEl) {
+        articleEl.style.fontSize = prefs.fontSize + 'px';
+        articleEl.classList.toggle('is-sans', prefs.font === 'sans');
+      }
+      if (sizeEl) sizeEl.textContent = prefs.fontSize + 'px';
+      if (fontBtn) fontBtn.textContent = prefs.font === 'sans' ? 'Sans' : 'Serif';
+    }
 
     function renderReader() {
       var ch = chapters[chIdx];
@@ -885,7 +1524,15 @@
         '  </div>',
         '  <button type="button" class="mob-reader-back" id="mob-reader-save">' + (isSaved ? 'Saved' : 'Save') + '</button>',
         '</header>',
-        '<article class="mob-reader-body" id="mob-reader-scroll">',
+        '<div class="mob-reader-toolbar" aria-label="Typography controls">',
+        '  <div class="mob-reader-typo-group">',
+        '    <button type="button" class="mob-typo-btn" id="mob-font-dec" aria-label="Decrease font size">A-</button>',
+        '    <span class="mob-typo-size" id="mob-font-size">' + prefs.fontSize + 'px</span>',
+        '    <button type="button" class="mob-typo-btn" id="mob-font-inc" aria-label="Increase font size">A+</button>',
+        '  </div>',
+        '  <button type="button" class="mob-typo-btn is-toggle" id="mob-font-family" aria-label="Toggle Serif or Sans">' + (prefs.font === 'sans' ? 'Sans' : 'Serif') + '</button>',
+        '</div>',
+        '<article class="mob-reader-body' + (prefs.font === 'sans' ? ' is-sans' : '') + '" id="mob-reader-scroll" style="font-size:' + prefs.fontSize + 'px;">',
         '  <h3>' + escapeHtml(ch.title) + '</h3>',
         formatReaderBlocks(ch.blocks),
         '  <nav class="mob-reader-foot" aria-label="Chapter navigation">',
@@ -897,8 +1544,46 @@
 
       reader.hidden = false;
       var scrollEl = reader.querySelector('#mob-reader-scroll');
-      if (scrollEl) scrollEl.scrollTop = 0;
+      var sizeEl = reader.querySelector('#mob-font-size');
+      var fontBtn = reader.querySelector('#mob-font-family');
+
+      if (scrollEl) {
+        if (pendingRestoreScroll > 0) {
+          var targetScroll = pendingRestoreScroll;
+          pendingRestoreScroll = 0;
+          requestAnimationFrame(function () {
+            scrollEl.scrollTop = targetScroll;
+          });
+        } else {
+          scrollEl.scrollTop = 0;
+        }
+        scrollEl.addEventListener('scroll', function () {
+          if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+          scrollSaveTimer = setTimeout(function () {
+            saveMobBookProgress(post.id, chIdx, scrollEl.scrollTop);
+          }, 180);
+        }, { passive: true });
+      }
+
+      reader.querySelector('#mob-font-dec').addEventListener('click', function () {
+        prefs.fontSize = Math.max(14, prefs.fontSize - 2);
+        saveReaderPrefs({ fontSize: prefs.fontSize });
+        applyTypography(scrollEl, sizeEl, fontBtn);
+      });
+      reader.querySelector('#mob-font-inc').addEventListener('click', function () {
+        prefs.fontSize = Math.min(22, prefs.fontSize + 2);
+        saveReaderPrefs({ fontSize: prefs.fontSize });
+        applyTypography(scrollEl, sizeEl, fontBtn);
+      });
+      fontBtn.addEventListener('click', function () {
+        prefs.font = prefs.font === 'sans' ? 'serif' : 'sans';
+        saveReaderPrefs({ font: prefs.font });
+        applyTypography(scrollEl, sizeEl, fontBtn);
+      });
+
       reader.querySelector('#mob-reader-back').addEventListener('click', function () {
+        if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+        if (scrollEl) saveMobBookProgress(post.id, chIdx, scrollEl.scrollTop);
         reader.hidden = true;
       });
       reader.querySelector('#mob-reader-save').addEventListener('click', async function () {
@@ -909,13 +1594,24 @@
           title: post.title,
           subtitle: post.romaji || post.genre || 'Book'
         });
+        pendingRestoreScroll = scrollEl ? scrollEl.scrollTop : 0;
         renderReader();
       });
       reader.querySelector('#mob-ch-prev').addEventListener('click', function () {
-        if (chIdx > 0) { chIdx -= 1; renderReader(); }
+        if (chIdx > 0) {
+          chIdx -= 1;
+          pendingRestoreScroll = 0;
+          saveMobBookProgress(post.id, chIdx, 0);
+          renderReader();
+        }
       });
       reader.querySelector('#mob-ch-next').addEventListener('click', function () {
-        if (chIdx < chapters.length - 1) { chIdx += 1; renderReader(); }
+        if (chIdx < chapters.length - 1) {
+          chIdx += 1;
+          pendingRestoreScroll = 0;
+          saveMobBookProgress(post.id, chIdx, 0);
+          renderReader();
+        }
       });
     }
 
@@ -1030,7 +1726,7 @@
       '      <div class="mob-acct-drawer" id="mob-drw-plan" hidden>Active Membership · Full Archive Read Access</div>',
       '      <button type="button" class="mob-acct-row" data-mob-drawer="mob-drw-team"><span class="mob-acct-row-title">Editorial Team</span><span class="mob-acct-row-sub">Active</span></button>',
       '      <div class="mob-acct-drawer" id="mob-drw-team" hidden>Signed in as ' + escapeHtml(name) + ' (' + escapeHtml(email) + ')</div>',
-      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">v1.0.3</span></button>',
+      '      <button type="button" class="mob-acct-row" id="mob-check-update"><span class="mob-acct-row-title">Check for Updates</span><span class="mob-acct-row-sub" id="mob-check-update-lbl">v1.1.0</span></button>',
       '      <button type="button" class="mob-acct-row" id="mob-copy-key"><span class="mob-acct-row-title">Studio Sync Key</span><span class="mob-acct-row-sub" id="mob-copy-key-lbl">' + escapeHtml(syncKey) + '</span></button>',
       '    </div>',
       '  </section>',
@@ -1148,7 +1844,7 @@
     var checkUpdateLbl = shell.querySelector('#mob-check-update-lbl');
     if (checkUpdateBtn && checkUpdateLbl) {
       checkUpdateBtn.addEventListener('click', async function () {
-        var currentVer = '1.0.3';
+        var currentVer = '1.1.0';
         checkUpdateLbl.textContent = 'Checking...';
         try {
           var res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });

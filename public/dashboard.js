@@ -12,6 +12,11 @@
   var savedContents = [];
   var teamMembers = [];
   var teamInvites = [];
+  var analyticsSessions = [];
+  var analyticsLocations = [];
+  var analyticsError = null;
+  var analyticsLoading = false;
+  var analyticsLoaded = false;
   var isDropdownOpen = false;
 
   var NAV_ITEMS = [
@@ -20,7 +25,8 @@
     { id: 'billing', label: 'Billing', icon: 'card' },
     { id: 'team', label: 'Manage team', icon: 'users' },
     { id: 'invite', label: 'Add team account', icon: 'plus' },
-    { id: 'customization', label: 'Customization', icon: 'palette' }
+    { id: 'customization', label: 'Customization', icon: 'palette' },
+    { id: 'analytics', label: 'Analytics', icon: 'chart', adminOnly: true }
   ];
 
   function getIcon(name) {
@@ -31,6 +37,7 @@
       users: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
       plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>',
       palette: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      chart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>',
       logout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>'
     };
     return map[name] || '';
@@ -221,9 +228,18 @@
     } catch (_) {}
   }
 
+  function getVisibleNavItems() {
+    var auth = getAuth();
+    var isAdmin = Boolean(auth && auth.isAdmin && auth.isAdmin());
+    return NAV_ITEMS.filter(function (item) {
+      return !item.adminOnly || isAdmin;
+    });
+  }
+
   function renderNav() {
     var navEl = modalEl.querySelector('#dash-nav');
-    navEl.innerHTML = NAV_ITEMS.map(function (item) {
+    var items = getVisibleNavItems();
+    navEl.innerHTML = items.map(function (item) {
       var cls = 'dash-nav-btn' + (item.id === activeTab ? ' active' : '');
       return '<button type="button" class="' + cls + '" data-tab="' + item.id + '">' + getIcon(item.icon) + '<span>' + escapeHtml(item.label) + '</span></button>';
     }).join('');
@@ -232,8 +248,235 @@
         activeTab = btn.getAttribute('data-tab');
         renderNav();
         renderTabContent();
+        if (activeTab === 'analytics' && !analyticsLoaded && !analyticsLoading) {
+          fetchAnalyticsData(false);
+        }
       });
     });
+  }
+
+  var ANALYTICS_SQL_SNIPPET = [
+    '-- Run in Supabase SQL Editor to grant admins SELECT access:',
+    'DROP POLICY IF EXISTS "admins_select_analytics_sessions" ON public.analytics_sessions;',
+    'CREATE POLICY "admins_select_analytics_sessions"',
+    '  ON public.analytics_sessions FOR SELECT',
+    '  TO authenticated',
+    '  USING (EXISTS (',
+    '    SELECT 1 FROM public.profiles',
+    '    WHERE id = auth.uid() AND role = \'admin\'',
+    '  ));',
+    '',
+    'DROP POLICY IF EXISTS "admins_select_analytics_locations" ON public.analytics_locations;',
+    'CREATE POLICY "admins_select_analytics_locations"',
+    '  ON public.analytics_locations FOR SELECT',
+    '  TO authenticated',
+    '  USING (EXISTS (',
+    '    SELECT 1 FROM public.profiles',
+    '    WHERE id = auth.uid() AND role = \'admin\'',
+    '  ));'
+  ].join('\n');
+
+  async function fetchAnalyticsData(force) {
+    var auth = getAuth();
+    var sb = auth && auth.getClient ? auth.getClient() : null;
+    var isAdmin = Boolean(auth && auth.isAdmin && auth.isAdmin());
+    if (!sb || !isAdmin) return;
+    if (analyticsLoading && !force) return;
+
+    analyticsLoading = true;
+    analyticsError = null;
+    if (modalEl && !modalEl.hidden && activeTab === 'analytics') renderTabContent();
+
+    try {
+      var sessPromise = sb
+        .from('analytics_sessions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      var locPromise = sb
+        .from('analytics_locations')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      var results = await Promise.all([sessPromise, locPromise]);
+      var sessRes = results[0];
+      var locRes = results[1];
+
+      if (sessRes.error) {
+        analyticsError = sessRes.error.message || 'Unable to read analytics_sessions.';
+        analyticsSessions = [];
+      } else {
+        analyticsSessions = Array.isArray(sessRes.data) ? sessRes.data : [];
+      }
+
+      if (locRes.error) {
+        if (!analyticsError) analyticsError = locRes.error.message || 'Unable to read analytics_locations.';
+        analyticsLocations = [];
+      } else {
+        analyticsLocations = Array.isArray(locRes.data) ? locRes.data : [];
+      }
+    } catch (err) {
+      analyticsError = (err && err.message) || 'Failed to load analytics data.';
+    } finally {
+      analyticsLoading = false;
+      analyticsLoaded = true;
+      if (modalEl && !modalEl.hidden && activeTab === 'analytics') renderTabContent();
+    }
+  }
+
+  function renderBarChartHtml(entries, colorClass, emptyText) {
+    if (!entries.length) {
+      return '<div class="dash-empty">' + escapeHtml(emptyText || 'No data yet.') + '</div>';
+    }
+    var maxVal = entries.reduce(function (m, e) { return e.count > m ? e.count : m; }, 0) || 1;
+    return '<div class="dash-chart-list">' + entries.map(function (entry) {
+      var pct = Math.max(entry.count > 0 ? 4 : 0, Math.round((entry.count / maxVal) * 100));
+      return [
+        '<div class="dash-bar-row">',
+        '  <div class="dash-bar-meta">',
+        '    <span class="dash-bar-label">' + escapeHtml(entry.label) + '</span>',
+        '    <span class="dash-bar-count">' + entry.count + '</span>',
+        '  </div>',
+        '  <div class="dash-bar-track"><div class="dash-bar-fill ' + (colorClass || '') + '" style="width:' + pct + '%;"></div></div>',
+        '</div>'
+      ].join('');
+    }).join('') + '</div>';
+  }
+
+  function countMapToSortedEntries(map, limit) {
+    return Object.keys(map).map(function (k) {
+      return { label: k, count: map[k] };
+    }).sort(function (a, b) {
+      return b.count - a.count || a.label.localeCompare(b.label);
+    }).slice(0, limit || 6);
+  }
+
+  function renderAnalyticsTab(contentEl) {
+    if (analyticsLoading) {
+      contentEl.innerHTML = '<div class="dash-card"><div class="dash-empty">Loading analytics telemetry from Supabase&hellip;</div></div>';
+      return;
+    }
+
+    var totalSessions = analyticsSessions.length;
+    var returningUsers = 0;
+    var uniqueDevicesSet = Object.create(null);
+    var consentGranted = 0;
+    var platformCounts = { desktop_web: 0, mobile_web: 0, mobile_app: 0 };
+    var geoCounts = Object.create(null);
+    var routeCounts = Object.create(null);
+
+    analyticsSessions.forEach(function (s) {
+      if (s.device_session_id) uniqueDevicesSet[s.device_session_id] = true;
+      var acq = s.acquisition_and_engagement || {};
+      if (acq.is_returning_user) returningUsers += 1;
+      var priv = s.privacy_flag || {};
+      if (priv.consent_status === 'granted') consentGranted += 1;
+
+      var plat = s.platform || 'unknown';
+      platformCounts[plat] = (platformCounts[plat] || 0) + 1;
+
+      var net = s.network || {};
+      var geoLabel = [net.city, net.country].filter(Boolean).join(', ');
+      if (geoLabel) geoCounts[geoLabel] = (geoCounts[geoLabel] || 0) + 1;
+
+      var route = acq.entry_route || '#home';
+      routeCounts[route] = (routeCounts[route] || 0) + 1;
+    });
+
+    if (Object.keys(geoCounts).length === 0 && analyticsLocations.length > 0) {
+      analyticsLocations.forEach(function (loc) {
+        if (loc.area_label) {
+          geoCounts[loc.area_label] = (geoCounts[loc.area_label] || 0) + 1;
+        }
+      });
+    }
+
+    var uniqueDevices = Object.keys(uniqueDevicesSet).length;
+    var returningPct = totalSessions ? Math.round((returningUsers / totalSessions) * 100) : 0;
+    var consentPct = totalSessions ? Math.round((consentGranted / totalSessions) * 100) : 0;
+
+    var platformEntries = [
+      { label: 'desktop_web', count: platformCounts.desktop_web || 0 },
+      { label: 'mobile_web', count: platformCounts.mobile_web || 0 },
+      { label: 'mobile_app', count: platformCounts.mobile_app || 0 }
+    ];
+    Object.keys(platformCounts).forEach(function (k) {
+      if (k !== 'desktop_web' && k !== 'mobile_web' && k !== 'mobile_app') {
+        platformEntries.push({ label: k, count: platformCounts[k] });
+      }
+    });
+
+    var geoEntries = countMapToSortedEntries(geoCounts, 6);
+    var routeEntries = countMapToSortedEntries(routeCounts, 6);
+
+    var showSqlNotice = Boolean(analyticsError) || (totalSessions === 0 && analyticsLocations.length === 0);
+    var sqlNoticeHtml = showSqlNotice ? [
+      '<div class="dash-card dash-rls-notice">',
+      '  <h3 class="dash-card-title">' + (analyticsError ? 'RLS Access Required' : 'No Analytics Rows Returned') + '</h3>',
+      '  <p class="dash-card-sub">' + (analyticsError
+        ? 'Supabase returned: <strong>' + escapeHtml(analyticsError) + '</strong>. Ensure your admin profile has SELECT policies on the analytics tables.'
+        : 'Either no sessions have been recorded yet, or Row-Level Security (RLS) is blocking SELECT queries for non-service-role clients. Add these admin-only policies in Supabase SQL Editor:') + '</p>',
+      '  <div class="dash-sql-wrap">',
+      '    <pre class="dash-sql-box" id="dash-analytics-sql">' + escapeHtml(ANALYTICS_SQL_SNIPPET) + '</pre>',
+      '    <button type="button" class="dash-btn is-outline" id="dash-copy-sql">Copy SQL</button>',
+      '  </div>',
+      '  <div class="dash-status" id="dash-copy-sql-status"></div>',
+      '</div>'
+    ].join('') : '';
+
+    var recentLocHtml = analyticsLocations.length
+      ? '<div class="dash-card"><h3 class="dash-card-title">Recent Location Pings</h3><p class="dash-card-sub">Consent-gated location updates (last ' + analyticsLocations.length + ' rows).</p><div class="dash-list">' +
+        analyticsLocations.slice(0, 8).map(function (loc) {
+          var label = loc.area_label || (typeof loc.latitude === 'number' && typeof loc.longitude === 'number'
+            ? loc.latitude.toFixed(3) + ', ' + loc.longitude.toFixed(3)
+            : 'Coordinates recorded');
+          var when = loc.created_at ? new Date(loc.created_at).toLocaleString() : '';
+          var src = loc.source || 'gps';
+          var acc = typeof loc.accuracy_meters === 'number' ? ' · ±' + Math.round(loc.accuracy_meters) + 'm' : '';
+          return '<div class="dash-list-row"><div><div class="dash-list-title">' + escapeHtml(label) + '</div><div class="dash-list-sub">' + escapeHtml(when) + escapeHtml(acc) + '</div></div><span class="dash-trigger-role">' + escapeHtml(src) + '</span></div>';
+        }).join('') +
+        '</div></div>'
+      : '';
+
+    contentEl.innerHTML = [
+      '<div class="dash-analytics-head">',
+      '  <div class="dash-list-sub">Admin telemetry &middot; up to 200 recent sessions &amp; 100 locations</div>',
+      '  <button type="button" class="dash-btn is-outline" id="dash-analytics-refresh">Refresh</button>',
+      '</div>',
+      sqlNoticeHtml,
+      '<div class="dash-kpi-grid">',
+      '  <div class="dash-kpi-card"><div class="dash-kpi-label">Total Sessions</div><div class="dash-kpi-val">' + totalSessions + '</div><div class="dash-kpi-sub">Latest window</div></div>',
+      '  <div class="dash-kpi-card"><div class="dash-kpi-label">Returning Users</div><div class="dash-kpi-val">' + returningUsers + '</div><div class="dash-kpi-sub">' + returningPct + '% of sessions</div></div>',
+      '  <div class="dash-kpi-card"><div class="dash-kpi-label">Unique Devices</div><div class="dash-kpi-val">' + uniqueDevices + '</div><div class="dash-kpi-sub">Distinct device IDs</div></div>',
+      '  <div class="dash-kpi-card"><div class="dash-kpi-label">Location Consent</div><div class="dash-kpi-val">' + consentGranted + '</div><div class="dash-kpi-sub">' + consentPct + '% &middot; ' + analyticsLocations.length + ' pings</div></div>',
+      '</div>',
+      '<div class="dash-grid-2">',
+      '  <div class="dash-card"><h3 class="dash-card-title">Platforms</h3><p class="dash-card-sub">Distribution across web &amp; native APK.</p>' + renderBarChartHtml(platformEntries, 'is-ink', 'No platform data yet.') + '</div>',
+      '  <div class="dash-card"><h3 class="dash-card-title">Entry Routes</h3><p class="dash-card-sub">Most common landing hashes.</p>' + renderBarChartHtml(routeEntries, 'is-cobalt', 'No route data yet.') + '</div>',
+      '</div>',
+      '<div class="dash-card"><h3 class="dash-card-title">Top Countries / Cities</h3><p class="dash-card-sub">Coarse network geolocation &amp; consented area labels.</p>' + renderBarChartHtml(geoEntries, 'is-accent', 'No location data recorded yet.') + '</div>',
+      recentLocHtml
+    ].join('');
+
+    var refreshBtn = contentEl.querySelector('#dash-analytics-refresh');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () { fetchAnalyticsData(true); });
+    }
+    var copyBtn = contentEl.querySelector('#dash-copy-sql');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var status = contentEl.querySelector('#dash-copy-sql-status');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ANALYTICS_SQL_SNIPPET).then(function () {
+            if (status) status.textContent = 'SQL policy snippet copied to clipboard.';
+          }).catch(function () {
+            if (status) status.textContent = 'Select and copy the SQL snippet above.';
+          });
+        } else if (status) {
+          status.textContent = 'Select and copy the SQL snippet above.';
+        }
+      });
+    }
   }
 
   function renderTabContent() {
@@ -243,10 +486,20 @@
     var isAdmin = Boolean(auth && auth.isAdmin && auth.isAdmin());
     var titleEl = modalEl.querySelector('#dash-page-title');
     var contentEl = modalEl.querySelector('#dash-content');
+    if (activeTab === 'analytics' && !isAdmin) {
+      activeTab = 'account';
+      renderNav();
+    }
+
     var navItem = NAV_ITEMS.find(function (i) { return i.id === activeTab; });
     titleEl.textContent = navItem ? navItem.label : 'Dashboard';
 
     if (!user) return;
+
+    if (activeTab === 'analytics') {
+      renderAnalyticsTab(contentEl);
+      return;
+    }
 
     if (activeTab === 'account') {
       var name = (profile && profile.display_name) || '';

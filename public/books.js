@@ -70,6 +70,20 @@
   let activeSheetAnim = null;
   let mediaCatalog = { audio: [], video: [] };
 
+  const PROGRESS_STORAGE_KEY = 'pas_book_progress_v1';
+  const READER_PREFS_STORAGE_KEY = 'pas_reader_prefs_v1';
+  const DEFAULT_READER_PREFS = { fontSize: 17, fontFamily: 'serif', lineHeight: 'relaxed' };
+  const PROGRESS_MIN_SAVE_PX = 40;
+
+  let progressScrollTimer = null;
+  let activeDetailScrollHandler = null;
+  let searchInputEl = null;
+  let searchClearEl = null;
+  let searchResultsEl = null;
+  let searchWrapEl = null;
+  let isSearchOpen = false;
+  let searchMatches = [];
+
   let itemNodes = [];
   let hoverIdx = -1;
   let pointerX = 0;
@@ -78,6 +92,288 @@
   let lastCenterDataIdx = -1;
   let keyHandler = null;
   let resizeHandler = null;
+
+  function loadBookProgressMap() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function getBookProgress(postId) {
+    if (!postId) return null;
+    const map = loadBookProgressMap();
+    const entry = map[postId];
+    if (!entry || typeof entry !== 'object') return null;
+    const scrollTop = Number(entry.scrollTop) || 0;
+    if (scrollTop < PROGRESS_MIN_SAVE_PX) return null;
+    return {
+      scrollTop,
+      pct: clamp(Math.round(Number(entry.pct) || 0), 1, 100),
+      updatedAt: Number(entry.updatedAt) || 0,
+    };
+  }
+
+  function saveBookProgress(postId, scrollEl) {
+    if (!postId || !scrollEl) return;
+    const scrollTop = Math.max(0, Math.round(scrollEl.scrollTop || 0));
+    const maxScroll = Math.max(0, (scrollEl.scrollHeight || 0) - (scrollEl.clientHeight || 0));
+    const pct = maxScroll > 0 ? clamp(Math.round((scrollTop / maxScroll) * 100), 1, 100) : 0;
+
+    try {
+      const map = loadBookProgressMap();
+      if (scrollTop < PROGRESS_MIN_SAVE_PX) {
+        if (map[postId]) {
+          delete map[postId];
+          localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
+        }
+      } else {
+        map[postId] = { scrollTop, pct, updatedAt: Date.now() };
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
+      }
+    } catch (_) {}
+
+    const barEl = detailEl && detailEl.querySelector('.detail-progress-fill');
+    if (barEl) {
+      barEl.style.width = `${scrollTop < PROGRESS_MIN_SAVE_PX ? 0 : pct}%`;
+    }
+  }
+
+  function syncResumeBadges() {
+    itemNodes.forEach((node) => {
+      if (!node || !node.cover || !node.post) return;
+      const prog = getBookProgress(node.post.id);
+      let badge = node.cover.querySelector('.vhs-resume-badge');
+      if (prog) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'vhs-resume-badge';
+          node.cover.appendChild(badge);
+        }
+        badge.textContent = 'Resume';
+        badge.title = `Resume reading (${prog.pct}%)`;
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+
+    if (filtered.length > 0 && lastCenterDataIdx >= 0 && lastCenterDataIdx < filtered.length) {
+      updateCaption(filtered[lastCenterDataIdx], false);
+    }
+  }
+
+  function loadReaderPrefs() {
+    try {
+      const raw = localStorage.getItem(READER_PREFS_STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_READER_PREFS };
+      const parsed = JSON.parse(raw);
+      return {
+        fontSize: clamp(parseInt(parsed && parsed.fontSize, 10) || DEFAULT_READER_PREFS.fontSize, 14, 24),
+        fontFamily: parsed && parsed.fontFamily === 'sans' ? 'sans' : 'serif',
+        lineHeight: parsed && parsed.lineHeight === 'normal' ? 'normal' : 'relaxed',
+      };
+    } catch (_) {
+      return { ...DEFAULT_READER_PREFS };
+    }
+  }
+
+  function saveReaderPrefs(prefs) {
+    const clean = {
+      fontSize: clamp(parseInt(prefs.fontSize, 10) || DEFAULT_READER_PREFS.fontSize, 14, 24),
+      fontFamily: prefs.fontFamily === 'sans' ? 'sans' : 'serif',
+      lineHeight: prefs.lineHeight === 'normal' ? 'normal' : 'relaxed',
+    };
+    try {
+      localStorage.setItem(READER_PREFS_STORAGE_KEY, JSON.stringify(clean));
+    } catch (_) {}
+    return clean;
+  }
+
+  function applyReaderPrefs(leftEl, prefs) {
+    if (!leftEl) return;
+    const p = prefs || loadReaderPrefs();
+    leftEl.style.setProperty('--reader-font-size', `${p.fontSize}px`);
+    leftEl.style.setProperty(
+      '--reader-font-family',
+      p.fontFamily === 'sans'
+        ? "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif"
+        : "'Newsreader', Georgia, serif"
+    );
+    leftEl.style.setProperty('--reader-line-height', p.lineHeight === 'normal' ? '1.45' : '1.72');
+    leftEl.dataset.readerFont = p.fontFamily;
+    leftEl.dataset.readerLeading = p.lineHeight;
+
+    const sizeVal = leftEl.querySelector('.reader-typo-size-val');
+    if (sizeVal) sizeVal.textContent = `${p.fontSize}px`;
+    const decBtn = leftEl.querySelector('.reader-typo-dec');
+    if (decBtn) decBtn.disabled = p.fontSize <= 14;
+    const incBtn = leftEl.querySelector('.reader-typo-inc');
+    if (incBtn) incBtn.disabled = p.fontSize >= 24;
+    leftEl.querySelectorAll('.reader-typo-font').forEach((btn) => {
+      const active = btn.dataset.font === p.fontFamily;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    leftEl.querySelectorAll('.reader-typo-lh').forEach((btn) => {
+      const active = btn.dataset.lh === p.lineHeight;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function highlightMatches(text, terms) {
+    let html = escapeHtml(text);
+    if (!terms || terms.length === 0) return html;
+    const unique = Array.from(new Set(terms.map((t) => escapeHtml(t)).filter(Boolean)));
+    if (unique.length === 0) return html;
+    const re = new RegExp(`(${unique.map(escapeRegExp).join('|')})`, 'gi');
+    return html.replace(re, '<mark class="books-search-mark">$1</mark>');
+  }
+
+  function extractChaptersFromBody(bodyText) {
+    const matches = [];
+    String(bodyText || '').split(/\r?\n/).forEach((line) => {
+      const trimmed = line.trim();
+      if (/^CHAPTER\s+\d+/i.test(trimmed)) matches.push(trimmed);
+    });
+    return matches;
+  }
+
+  function searchAllVolumes(rawQuery) {
+    const query = String(rawQuery || '').trim();
+    if (!query) return [];
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return [];
+
+    const results = [];
+    posts.forEach((post) => {
+      const chapters = extractChaptersFromBody(post.body);
+      const tagsText = Array.isArray(post.tags) ? post.tags.join(' ') : '';
+      const haystack = [
+        post.title || '',
+        post.genre || '',
+        post.romaji || '',
+        tagsText,
+        post.credit || '',
+        post.synopsis || '',
+        post.body || '',
+      ].join('\n').toLowerCase();
+
+      if (!terms.every((t) => haystack.includes(t))) return;
+
+      const titleLower = (post.title || '').toLowerCase();
+      const genreLower = (post.genre || '').toLowerCase();
+      const romajiLower = (post.romaji || '').toLowerCase();
+      let score = 0;
+      terms.forEach((t) => {
+        if (titleLower.includes(t)) score += 10;
+        if (genreLower.includes(t)) score += 6;
+        if (romajiLower.includes(t)) score += 5;
+        if (tagsText.toLowerCase().includes(t)) score += 4;
+      });
+
+      const firstTerm = terms[0];
+      let snippet = '';
+      let matchedChapter = chapters.find((ch) => terms.some((t) => ch.toLowerCase().includes(t)));
+      if (matchedChapter) {
+        snippet = matchedChapter;
+      } else {
+        const bodySource = String(post.body || post.synopsis || '').replace(/\s+/g, ' ').trim();
+        const idx = bodySource.toLowerCase().indexOf(firstTerm);
+        if (idx >= 0) {
+          const start = Math.max(0, idx - 32);
+          const end = Math.min(bodySource.length, idx + 84);
+          snippet = (start > 0 ? '…' : '') + bodySource.slice(start, end).trim() + (end < bodySource.length ? '…' : '');
+        } else {
+          snippet = bodySource.slice(0, 100) + (bodySource.length > 100 ? '…' : '');
+        }
+      }
+
+      results.push({ post, snippet, score, terms });
+    });
+
+    results.sort((a, b) => b.score - a.score);
+    return results;
+  }
+
+  function closeSearchDropdown() {
+    isSearchOpen = false;
+    if (searchResultsEl) {
+      searchResultsEl.hidden = true;
+      searchResultsEl.innerHTML = '';
+    }
+  }
+
+  function openSearchResult(post) {
+    closeSearchDropdown();
+    if (searchInputEl) searchInputEl.blur();
+
+    const idx = filtered.findIndex((p) => p.id === post.id);
+    if (idx >= 0) {
+      const N = filtered.length;
+      target = idx + (idx < N * 0.5 ? N : 0);
+      smooth = target;
+      lastCenterDataIdx = idx;
+      updateCaption(filtered[idx], false);
+    }
+    const matchingNode = itemNodes.find((n) => n.post && n.post.id === post.id && n.el.classList.contains('is-center'))
+      || itemNodes.find((n) => n.post && n.post.id === post.id);
+    openDetail(post, matchingNode ? matchingNode.cover : null);
+  }
+
+  function renderSearchResults() {
+    if (!searchInputEl || !searchResultsEl) return;
+    const q = searchInputEl.value.trim();
+    if (searchClearEl) searchClearEl.hidden = !q;
+
+    if (!q) {
+      searchMatches = [];
+      closeSearchDropdown();
+      return;
+    }
+
+    searchMatches = searchAllVolumes(q);
+    isSearchOpen = true;
+    searchResultsEl.hidden = false;
+
+    const countLabel = searchMatches.length === 0
+      ? 'No matching volumes'
+      : `${searchMatches.length} matching ${searchMatches.length === 1 ? 'volume' : 'volumes'}`;
+
+    const itemsHtml = searchMatches.map((m, i) => {
+      const prog = getBookProgress(m.post.id);
+      const resumeTag = prog ? `<span class="books-search-resume">Resume · ${prog.pct}%</span>` : '';
+      return `
+        <button type="button" class="books-search-item" role="option" data-search-idx="${i}">
+          <div class="books-search-item-head">
+            <span class="books-search-item-title">${highlightMatches(m.post.title, m.terms)}</span>
+            <span class="books-search-item-meta">${escapeHtml(m.post.genre)}${resumeTag}</span>
+          </div>
+          <div class="books-search-item-snippet">${highlightMatches(m.snippet, m.terms)}</div>
+        </button>
+      `;
+    }).join('');
+
+    searchResultsEl.innerHTML = `
+      <div class="books-search-count">${escapeHtml(countLabel)}</div>
+      <div class="books-search-list">${itemsHtml}</div>
+    `;
+
+    searchResultsEl.querySelectorAll('.books-search-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.searchIdx, 10);
+        if (searchMatches[idx]) openSearchResult(searchMatches[idx].post);
+      });
+    });
+  }
 
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
@@ -445,6 +741,15 @@
         playRing.innerHTML = '<svg viewBox="0 0 16 16"><polygon points="3,2 14,8 3,14"/></svg>';
         cover.appendChild(playRing);
 
+        const savedProg = getBookProgress(post.id);
+        if (savedProg) {
+          const resumeBadge = document.createElement('span');
+          resumeBadge.className = 'vhs-resume-badge';
+          resumeBadge.textContent = 'Resume';
+          resumeBadge.title = `Resume reading (${savedProg.pct}%)`;
+          cover.appendChild(resumeBadge);
+        }
+
         const spineL = document.createElement('div');
         spineL.className = 'vhs-spine';
         spineL.appendChild(buildCoverCanvas(post, true));
@@ -530,10 +835,14 @@
         .slice(0, 4)
         .map((t) => `<span class="books-tag-pill">${escapeHtml(t)}</span>`)
         .join('');
+      const prog = getBookProgress(post.id);
+      const resumePill = prog
+        ? `<span class="books-resume-pill" title="Saved reading position: ${prog.pct}%">Resume · ${prog.pct}%</span>`
+        : '';
       captionEl.innerHTML = `
         <span class="mask-line books-cap-sub"><span>${escapeHtml(post.romaji || '')} · ${escapeHtml(post.genre)}</span></span>
         <h2 class="mask-line books-cap-title"><span>${escapeHtml(post.title)}</span></h2>
-        <span class="mask-line"><span class="books-cap-tags">${tagsHtml}</span></span>
+        <span class="mask-line"><span class="books-cap-tags">${resumePill}${tagsHtml}</span></span>
       `;
     };
 
@@ -805,6 +1114,18 @@
 
   function closeDetail() {
     if (!detailEl || !isDetailOpen) return;
+    const leftEl = detailEl.querySelector('.detail-left');
+    if (leftEl && activePost && !isEditMode) {
+      if (progressScrollTimer) {
+        clearTimeout(progressScrollTimer);
+        progressScrollTimer = null;
+      }
+      saveBookProgress(activePost.id, leftEl);
+    }
+    if (leftEl && activeDetailScrollHandler) {
+      leftEl.removeEventListener('scroll', activeDetailScrollHandler);
+      activeDetailScrollHandler = null;
+    }
     if (activeSheetAnim) {
       activeSheetAnim.cancel();
       activeSheetAnim = null;
@@ -816,6 +1137,7 @@
     detailEl.classList.remove('open');
     const mediaBox = detailEl.querySelector('.detail-media-box');
     if (mediaBox) mediaBox.remove();
+    syncResumeBadges();
     updateCursorState();
     startLoop();
   }
@@ -1084,8 +1406,19 @@
 
     const canEdit = canEditArchive();
     const isSavedBook = Boolean(window.ArchiveDashboard && window.ArchiveDashboard.isSaved && window.ArchiveDashboard.isSaved('story', activePost.id));
+    const savedProgress = getBookProgress(activePost.id);
+    const readerPrefs = loadReaderPrefs();
+
+    if (activeDetailScrollHandler) {
+      leftEl.removeEventListener('scroll', activeDetailScrollHandler);
+      activeDetailScrollHandler = null;
+    }
 
     leftEl.innerHTML = `
+      <div class="detail-progress-track" aria-hidden="true">
+        <div class="detail-progress-fill" style="width:${savedProgress ? savedProgress.pct : 0}%"></div>
+      </div>
+
       <div class="detail-head-actions">
         <button type="button" class="box lbl detail-close-btn detail-back-pill" aria-label="Back to Books"><span>&larr; Back</span></button>
         <div class="detail-action-group">
@@ -1096,6 +1429,25 @@
         </div>
       </div>
 
+      <div class="reader-typo-toolbar" role="toolbar" aria-label="Reader typography controls">
+        <div class="reader-typo-group">
+          <button type="button" class="reader-typo-btn reader-typo-dec" aria-label="Decrease font size">A-</button>
+          <span class="reader-typo-size-val">${readerPrefs.fontSize}px</span>
+          <button type="button" class="reader-typo-btn reader-typo-inc" aria-label="Increase font size">A+</button>
+        </div>
+        <span class="reader-typo-sep" aria-hidden="true"></span>
+        <div class="reader-typo-group" role="group" aria-label="Font family">
+          <button type="button" class="reader-typo-btn reader-typo-font" data-font="serif" aria-pressed="${readerPrefs.fontFamily === 'serif'}">Serif</button>
+          <button type="button" class="reader-typo-btn reader-typo-font" data-font="sans" aria-pressed="${readerPrefs.fontFamily === 'sans'}">Sans</button>
+        </div>
+        <span class="reader-typo-sep" aria-hidden="true"></span>
+        <div class="reader-typo-group" role="group" aria-label="Line height">
+          <button type="button" class="reader-typo-btn reader-typo-lh" data-lh="normal" aria-pressed="${readerPrefs.lineHeight === 'normal'}">Normal</button>
+          <button type="button" class="reader-typo-btn reader-typo-lh" data-lh="relaxed" aria-pressed="${readerPrefs.lineHeight === 'relaxed'}">Relaxed</button>
+        </div>
+        ${savedProgress ? `<span class="reader-typo-resume" title="Resuming from saved position">Resumed · ${savedProgress.pct}%</span>` : ''}
+      </div>
+
       <div class="d-mask"><div class="detail-subtitle">${escapeHtml(activePost.romaji || '')}</div></div>
       <div class="d-mask"><h2 class="detail-title">${escapeHtml(activePost.title)}</h2></div>
       <div class="d-mask"><div class="detail-meta">${escapeHtml(activePost.genre)} · ${escapeHtml(activePost.minutes)} MIN</div></div>
@@ -1103,6 +1455,69 @@
       <div class="detail-body">${paragraphs}</div>
       <div class="d-mask"><div class="detail-credit">${escapeHtml(activePost.credit || '')}</div></div>
     `;
+
+    applyReaderPrefs(leftEl, readerPrefs);
+
+    const decBtn = leftEl.querySelector('.reader-typo-dec');
+    const incBtn = leftEl.querySelector('.reader-typo-inc');
+    if (decBtn) {
+      decBtn.addEventListener('click', () => {
+        const cur = loadReaderPrefs();
+        const next = saveReaderPrefs({ ...cur, fontSize: cur.fontSize - 1 });
+        applyReaderPrefs(leftEl, next);
+      });
+    }
+    if (incBtn) {
+      incBtn.addEventListener('click', () => {
+        const cur = loadReaderPrefs();
+        const next = saveReaderPrefs({ ...cur, fontSize: cur.fontSize + 1 });
+        applyReaderPrefs(leftEl, next);
+      });
+    }
+    leftEl.querySelectorAll('.reader-typo-font').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cur = loadReaderPrefs();
+        const next = saveReaderPrefs({ ...cur, fontFamily: btn.dataset.font });
+        applyReaderPrefs(leftEl, next);
+      });
+    });
+    leftEl.querySelectorAll('.reader-typo-lh').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cur = loadReaderPrefs();
+        const next = saveReaderPrefs({ ...cur, lineHeight: btn.dataset.lh });
+        applyReaderPrefs(leftEl, next);
+      });
+    });
+
+    const readingPostId = activePost.id;
+    let isRestoringScroll = Boolean(savedProgress && savedProgress.scrollTop >= PROGRESS_MIN_SAVE_PX);
+    if (isRestoringScroll) {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (!isDetailOpen || !activePost || activePost.id !== readingPostId) return;
+          const maxScroll = Math.max(0, leftEl.scrollHeight - leftEl.clientHeight);
+          const targetTop = Math.min(savedProgress.scrollTop, maxScroll);
+          if (targetTop > 0) {
+            leftEl.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
+          }
+          setTimeout(() => { isRestoringScroll = false; }, 450);
+        }, 180);
+      });
+    } else {
+      leftEl.scrollTop = 0;
+    }
+
+    activeDetailScrollHandler = () => {
+      if (isRestoringScroll || !isDetailOpen || isEditMode || !activePost) return;
+      if (progressScrollTimer) clearTimeout(progressScrollTimer);
+      progressScrollTimer = setTimeout(() => {
+        progressScrollTimer = null;
+        if (isDetailOpen && !isEditMode && activePost && activePost.id === readingPostId) {
+          saveBookProgress(readingPostId, leftEl);
+        }
+      }, 120);
+    };
+    leftEl.addEventListener('scroll', activeDetailScrollHandler, { passive: true });
 
     leftEl.querySelectorAll('.detail-chapter-toggle').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1366,7 +1781,24 @@
             <span class="books-logo-en">BOOKSHELF</span>
           </div>
 
-          <div class="books-top-right"></div>
+          <div class="books-top-right">
+            <div class="books-search-wrap" role="search">
+              <svg class="books-search-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="10.4" y1="10.4" x2="14" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                class="books-search-input"
+                placeholder="Search volumes..."
+                aria-label="Search all volumes"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="books-search-clear" aria-label="Clear search" hidden>&times;</button>
+              <div class="books-search-results" role="listbox" aria-label="Search results" hidden></div>
+            </div>
+          </div>
         </header>
 
         <main class="books-stage-wrap">
@@ -1405,6 +1837,10 @@
     cursorEl = rootEl.querySelector('.books-cursor');
     detailEl = rootEl.querySelector('.detail');
     tabIndEl = rootEl.querySelector('.books-tab-ind');
+    searchWrapEl = rootEl.querySelector('.books-search-wrap');
+    searchInputEl = rootEl.querySelector('.books-search-input');
+    searchClearEl = rootEl.querySelector('.books-search-clear');
+    searchResultsEl = rootEl.querySelector('.books-search-results');
   }
 
   function bindEvents() {
@@ -1416,6 +1852,39 @@
     rootEl.querySelector('.books-new-btn').addEventListener('click', openNewEntryEditor);
     rootEl.querySelector('.books-logo').addEventListener('click', () => setDecade('all'));
     window.addEventListener('archive:auth-changed', updateAdminUI);
+
+    if (searchInputEl) {
+      searchInputEl.addEventListener('input', renderSearchResults);
+      searchInputEl.addEventListener('focus', () => {
+        if (searchInputEl.value.trim()) renderSearchResults();
+      });
+      searchInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (isSearchOpen) {
+            e.stopPropagation();
+            closeSearchDropdown();
+          }
+          searchInputEl.blur();
+        } else if (e.key === 'Enter' && searchMatches.length > 0) {
+          e.preventDefault();
+          openSearchResult(searchMatches[0].post);
+        }
+      });
+    }
+    if (searchClearEl) {
+      searchClearEl.addEventListener('click', () => {
+        if (searchInputEl) {
+          searchInputEl.value = '';
+          searchInputEl.focus();
+        }
+        renderSearchResults();
+      });
+    }
+    document.addEventListener('pointerdown', (e) => {
+      if (isSearchOpen && searchWrapEl && !searchWrapEl.contains(e.target)) {
+        closeSearchDropdown();
+      }
+    });
 
     rootEl.querySelectorAll('.books-tab').forEach((btn) => {
       btn.addEventListener('click', () => setDecade(btn.dataset.decade));
@@ -1494,11 +1963,17 @@
 
     keyHandler = (e) => {
       if (!isVisible) return;
+      if (e.key === 'Escape' && isSearchOpen) {
+        closeSearchDropdown();
+        return;
+      }
       if (e.key === 'Escape' && isDetailOpen) {
         closeDetail();
         return;
       }
       if (isDetailOpen) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowLeft') { target -= 1; startLoop(); }
       else if (e.key === 'ArrowRight') { target += 1; startLoop(); }
       else if (e.key === 'Enter' && filtered.length > 0) {

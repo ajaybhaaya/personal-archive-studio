@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.3';
+  var APP_VERSION = '1.1.0';
   var KEY_DEVICE_ID = 'pas_analytics_device_id_v1';
   var KEY_CONSENT = 'pas_analytics_consent_v1'; // 'granted' | 'ip_only' | 'denied'
   var KEY_LAST_DAY = 'pas_analytics_last_day_v1';

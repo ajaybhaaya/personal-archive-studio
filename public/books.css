@@ -613,6 +613,7 @@
 }
 
 .detail-left {
+  position: relative;
   padding: 36px 42px;
   overflow-y: auto;
   display: flex;
@@ -623,6 +624,9 @@
   -webkit-user-select: text;
   background: #F4F2ED;
   contain: layout style paint;
+  --reader-font-size: 17px;
+  --reader-font-family: 'Newsreader', Georgia, serif;
+  --reader-line-height: 1.72;
 }
 
 .detail-head-actions {
@@ -669,9 +673,9 @@
 }
 
 .detail-body {
-  font-family: 'Newsreader', serif;
-  font-size: 17px;
-  line-height: 1.68;
+  font-family: var(--reader-font-family, 'Newsreader', Georgia, serif);
+  font-size: var(--reader-font-size, 17px);
+  line-height: var(--reader-line-height, 1.72);
   color: var(--ink);
   display: flex;
   flex-direction: column;
@@ -1167,4 +1171,341 @@ body[data-device="mobile"] .books-mob-shelf-label {
   color: var(--muted);
   margin-bottom: 10px;
   text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   1. Reading Progress & Resume Badges
+   -------------------------------------------------------------------------- */
+.vhs-resume-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(244, 242, 237, 0.94);
+  border: 1px solid rgba(20, 20, 20, 0.18);
+  color: #141414;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.16);
+}
+
+.books-resume-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #141414;
+  color: #F4F2ED;
+  border: 1px solid #141414;
+}
+
+.detail-progress-track {
+  position: sticky;
+  top: -36px;
+  z-index: 8;
+  margin: -36px -42px 0;
+  height: 3px;
+  background: rgba(20, 20, 20, 0.08);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.detail-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--cobalt, #1F3FB0);
+  transition: width 0.16s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   2. Full-Text Search Bar & Results Popover
+   -------------------------------------------------------------------------- */
+.books-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(260px, 24vw);
+  min-width: 170px;
+}
+
+.books-search-icon {
+  position: absolute;
+  left: 11px;
+  width: 13px;
+  height: 13px;
+  color: var(--muted, #6D6A63);
+  pointer-events: none;
+}
+
+.books-search-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 34px;
+  padding: 0 28px 0 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 20, 20, 0.22);
+  background: rgba(244, 242, 237, 0.88);
+  color: var(--ink, #141414);
+  font-family: 'Manrope', sans-serif;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.books-search-input::placeholder {
+  color: var(--muted, #6D6A63);
+}
+
+.books-search-input:focus {
+  border-color: var(--ink, #141414);
+  background: #F4F2ED;
+  box-shadow: 0 4px 16px rgba(20, 20, 20, 0.08);
+}
+
+.books-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.books-search-clear {
+  position: absolute;
+  right: 8px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #6D6A63);
+  font-size: 15px;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.books-search-clear:hover {
+  color: var(--ink, #141414);
+  background: rgba(20, 20, 20, 0.08);
+}
+
+.books-search-clear[hidden] {
+  display: none;
+}
+
+.books-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, 86vw);
+  max-height: 360px;
+  overflow-y: auto;
+  background: #F4F2ED;
+  border: 1px solid rgba(20, 20, 20, 0.2);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(20, 20, 20, 0.16);
+  z-index: 60;
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.books-search-results[hidden] {
+  display: none;
+}
+
+.books-search-count {
+  padding: 9px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #6D6A63);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.1);
+  background: #EDEBE6;
+  position: sticky;
+  top: 0;
+}
+
+.books-search-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.books-search-item {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.08);
+  background: transparent;
+  padding: 11px 14px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background-color 0.16s ease;
+}
+
+.books-search-item:last-child {
+  border-bottom: 0;
+}
+
+.books-search-item:hover,
+.books-search-item:focus-visible {
+  background: #E8E4DA;
+  outline: none;
+}
+
+.books-search-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.books-search-item-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 16px;
+  color: var(--ink, #141414);
+  line-height: 1.2;
+}
+
+.books-search-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #6D6A63);
+}
+
+.books-search-resume {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #141414;
+  color: #F4F2ED;
+  font-size: 8px;
+}
+
+.books-search-item-snippet {
+  font-family: 'Manrope', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #4D4A44;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.books-search-mark {
+  background: rgba(31, 63, 176, 0.16);
+  color: #141414;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Reader Typography Toolbar
+   -------------------------------------------------------------------------- */
+.reader-typo-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #EDEBE6;
+  border: 1px solid rgba(20, 20, 20, 0.12);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.reader-typo-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.reader-typo-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(20, 20, 20, 0.16);
+}
+
+.reader-typo-btn {
+  appearance: none;
+  height: 26px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #141414;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.reader-typo-btn:hover:not(:disabled) {
+  background: rgba(20, 20, 20, 0.08);
+}
+
+.reader-typo-btn.is-active {
+  background: #141414;
+  color: #F4F2ED;
+  border-color: #141414;
+}
+
+.reader-typo-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.reader-typo-size-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted, #6D6A63);
+  min-width: 32px;
+  text-align: center;
+}
+
+.reader-typo-resume {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #6D6A63);
+}
+
+@media (max-width: 767px) {
+  .detail-progress-track {
+    top: -18px;
+    margin: -18px -18px 0;
+  }
 }
