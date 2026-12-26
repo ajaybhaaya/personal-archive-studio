@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Sunrise & Ink-Ridges Opening Animation (Personal Archive Studio)
+   Warm cream paper (#F4F2ED), layered ink mountains (#141414),
+   half-risen vermilion sun (#b5402a), sweeping clockwise god rays.
+   ========================================================================== */
+
+#pas-intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #F4F2ED;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.55s;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+#pas-intro-splash.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pas-intro-stage {
+  position: relative;
+  width: min(560px, 92vw);
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #F4F2ED;
+  border: 1px solid rgba(20, 20, 20, 0.08);
+  box-shadow: 0 24px 64px rgba(20, 20, 20, 0.08);
+  contain: layout paint style;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pas-intro-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Rising mountain ridges (back -> front stagger) */
+.pas-ridge {
+  transform: translate3d(0, 62%, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+#pas-intro-splash.is-playing .pas-ridge {
+  animation: pasRidgeRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#pas-intro-splash.is-playing .pas-ridge-1 { animation-delay: 0.05s; }
+#pas-intro-splash.is-playing .pas-ridge-2 { animation-delay: 0.22s; }
+#pas-intro-splash.is-playing .pas-ridge-3 { animation-delay: 0.38s; }
+#pas-intro-splash.is-playing .pas-ridge-4 { animation-delay: 0.54s; }
+
+@keyframes pasRidgeRise {
+  0% {
+    transform: translate3d(0, 62%, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Half-sun rising behind the ridge horizon (50% visible above ridge base) */
+.pas-sun-group {
+  transform: translate3d(0, 92px, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+#pas-intro-splash.is-playing .pas-sun-group {
+  animation: pasSunRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+}
+
+@keyframes pasSunRise {
+  0% {
+    transform: translate3d(0, 92px, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Subtle clockwise god rays emanating from the half-sun center,
+   illuminating left -> top -> right and fading as the wave passes */
+.pas-god-ray {
+  opacity: 0;
+  will-change: opacity;
+}
+
+#pas-intro-splash.is-playing .pas-god-ray {
+  animation: pasRaySweep 1.35s ease-in-out var(--ray-delay, 1.0s) forwards;
+}
+
+@keyframes pasRaySweep {
+  0% {
+    opacity: 0;
+  }
+  24% {
+    opacity: var(--ray-peak, 0.42);
+  }
+  58% {
+    opacity: calc(var(--ray-peak, 0.42) * 0.48);
+  }
+  100% {
+    opacity: 0.05;
+  }
+}
+
+/* Subtle warm halo around visible half-sun (pure opacity for 60 FPS) */
+.pas-sun-halo {
+  opacity: 0;
+  will-change: opacity;
+}
+
+#pas-intro-splash.is-playing .pas-sun-halo {
+  animation: pasHaloBloom 1.4s ease-out 0.85s forwards;
+}
+
+@keyframes pasHaloBloom {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.pas-intro-caption {
+  margin-top: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6D6A63;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+}
+
+#pas-intro-splash.is-playing .pas-intro-caption {
+  animation: pasCaptionIn 0.7s ease-out 0.85s forwards;
+}
+
+@keyframes pasCaptionIn {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pas-intro-skip {
+  position: absolute;
+  bottom: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(109, 106, 99, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pas-intro-splash {
+    display: none !important;
+  }
+}

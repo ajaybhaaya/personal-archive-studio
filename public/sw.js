@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-archive-studio-v1.1.9';
+const CACHE_NAME = 'personal-archive-studio-v1.2.0';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -10,6 +10,8 @@ const CORE_ASSETS = [
   '/dist/books.min.js',
   '/dist/mobile.min.css',
   '/dist/mobile.min.js',
+  '/intro-splash.css',
+  '/intro-splash.js',
   '/dist/app.min.js',
   '/dist/auth.min.js',
   '/assets/app-icon-192.png',

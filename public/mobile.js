@@ -2162,7 +2162,7 @@
             checkUpdateLbl.textContent = 'Up to date · v' + currentVer;
             openUpdateModalState({
               kicker: 'UP TO DATE',
-              title: 'No updates available',
+              title: 'No release for now',
               body: 'You are already running the latest version of Personal Archive Studio (v' + currentVer + ').',
               showProgress: false,
               secondaryText: 'Done'
