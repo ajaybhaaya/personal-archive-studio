@@ -2058,9 +2058,21 @@
     umPrimary.onclick = function () {
       hapticTick(18);
       if (activeUpdateMode === 'github') {
-        var targetUrl = pendingReleaseUrl || pendingApkUrl || GH_RELEASE_URL;
-        try { window.open(targetUrl, '_blank', 'noopener'); } catch (_) { window.location.href = targetUrl; }
+        var targetUrl = pendingApkUrl || pendingReleaseUrl || GH_RELEASE_URL;
         closeUpdateModal();
+        var isAndroidApp = /PersonalArchiveAndroid\//i.test(String(navigator.userAgent || '')) || Boolean(window.PASBridge);
+        if (isAndroidApp) {
+          // Navigating directly reliably triggers MainActivity.shouldOverrideUrlLoading -> ACTION_VIEW
+          window.location.href = targetUrl;
+        } else {
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
         return;
       }
       if (activeUpdateMode === 'inapp' && pendingApkUrl) {

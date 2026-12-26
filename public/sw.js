@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-archive-studio-v1.1.8';
+const CACHE_NAME = 'personal-archive-studio-v1.1.9';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -39,8 +39,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Skip dynamic API routes and audio range requests
-  if (url.pathname.includes('/rest/') || url.pathname.includes('/functions/')) return;
+  // Skip dynamic API routes, version checks, and audio range requests
+  if (url.pathname.includes('/rest/') || url.pathname.includes('/functions/') || url.pathname === '/version.json') return;
   if (event.request.headers.get('range')) return;
 
   event.respondWith(
