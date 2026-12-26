@@ -1939,3 +1939,114 @@ body[data-device="mobile"] .mob-books-search {
   font-size: 10px;
   color: rgba(20, 20, 20, 0.72);
 }
+
+/* ==========================================================================
+   v1.1.4 Palette-Matched Update Modal Pop-Up
+   ========================================================================== */
+.mob-update-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 14000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 20, 20, 0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.mob-update-modal[hidden] {
+  display: none !important;
+}
+
+.mob-update-dialog {
+  width: 100%;
+  max-width: 340px;
+  background: #F4F2ED;
+  color: #141414;
+  border: 1px solid rgba(20, 20, 20, 0.14);
+  border-radius: 18px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 22px 54px rgba(20, 20, 20, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mob-update-kicker {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6D6A63;
+}
+
+.mob-update-kicker.is-alert {
+  color: #b5402a;
+}
+
+.mob-update-title {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #141414;
+}
+
+.mob-update-body {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  line-height: 1.48;
+  color: rgba(20, 20, 20, 0.78);
+}
+
+.mob-update-body[hidden],
+.mob-update-notice[hidden] {
+  display: none !important;
+}
+
+.mob-update-notice {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #EDEBE6;
+  border: 1px solid rgba(20, 20, 20, 0.1);
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #141414;
+}
+
+.mob-update-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mob-update-sec-btn {
+  appearance: none;
+  border: 1px solid rgba(20, 20, 20, 0.18);
+  border-radius: 10px;
+  background: transparent;
+  color: #141414;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.14s ease;
+}
+
+.mob-update-sec-btn:active {
+  background: rgba(20, 20, 20, 0.08);
+}
+
+.mob-update-sec-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

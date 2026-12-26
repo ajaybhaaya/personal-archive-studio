@@ -1915,61 +1915,182 @@
         }
       } catch (_) {}
       var m = String(navigator.userAgent || '').match(/PersonalArchiveAndroid\/([\d.]+)/);
-      return m ? m[1] : '1.1.2';
+      return m ? m[1] : '1.1.4';
+    }
+
+    function compareSemver(a, b) {
+      var pa = String(a || '0').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+      var pb = String(b || '0').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+      var len = Math.max(pa.length, pb.length, 3);
+      for (var i = 0; i < len; i++) {
+        var da = pa[i] || 0;
+        var db = pb[i] || 0;
+        if (da > db) return 1;
+        if (da < db) return -1;
+      }
+      return 0;
+    }
+
+    function ensureUpdateModal() {
+      var existing = document.getElementById('mob-update-modal');
+      if (existing) return existing;
+      var modal = document.createElement('div');
+      modal.id = 'mob-update-modal';
+      modal.className = 'mob-update-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Application Updates');
+      modal.hidden = true;
+      modal.innerHTML = [
+        '<div class="mob-update-dialog">',
+        '  <div class="mob-update-kicker" id="mob-um-kicker">APP UPDATE</div>',
+        '  <h3 class="mob-update-title" id="mob-um-title">Checking for updates…</h3>',
+        '  <p class="mob-update-body" id="mob-um-body"></p>',
+        '  <div class="mob-update-notice" id="mob-um-notice" hidden></div>',
+        '  <div class="mob-update-progress" id="mob-um-progress" hidden>',
+        '    <div class="mob-update-bar-track"><div class="mob-update-bar-fill" id="mob-um-bar-fill" style="width:0%"></div></div>',
+        '    <div class="mob-update-pct" id="mob-um-pct">Preparing…</div>',
+        '  </div>',
+        '  <div class="mob-update-actions">',
+        '    <button type="button" class="mob-update-dl-btn" id="mob-um-primary" hidden>Update Now</button>',
+        '    <button type="button" class="mob-update-sec-btn" id="mob-um-secondary">Close</button>',
+        '  </div>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(modal);
+      return modal;
     }
 
     var checkUpdateBtn = shell.querySelector('#mob-check-update');
     var checkUpdateLbl = shell.querySelector('#mob-check-update-lbl');
-    var updateDrawer = shell.querySelector('#mob-update-drawer');
-    var updateMsg = shell.querySelector('#mob-update-msg');
-    var updateDlBtn = shell.querySelector('#mob-update-dl-btn');
-    var updateProgWrap = shell.querySelector('#mob-update-progress');
-    var updateBarFill = shell.querySelector('#mob-update-bar-fill');
-    var updatePct = shell.querySelector('#mob-update-pct');
+    var inlineDrawer = shell.querySelector('#mob-update-drawer');
+    if (inlineDrawer) inlineDrawer.hidden = true;
+
+    var updateModal = ensureUpdateModal();
+    var umKicker = updateModal.querySelector('#mob-um-kicker');
+    var umTitle = updateModal.querySelector('#mob-um-title');
+    var umBody = updateModal.querySelector('#mob-um-body');
+    var umNotice = updateModal.querySelector('#mob-um-notice');
+    var umProgWrap = updateModal.querySelector('#mob-um-progress');
+    var umBarFill = updateModal.querySelector('#mob-um-bar-fill');
+    var umPct = updateModal.querySelector('#mob-um-pct');
+    var umPrimary = updateModal.querySelector('#mob-um-primary');
+    var umSecondary = updateModal.querySelector('#mob-um-secondary');
+
     var pendingApkUrl = '';
+    var pendingReleaseUrl = GH_RELEASE_URL;
+    var activeUpdateMode = 'idle'; // 'idle' | 'inapp' | 'github' | 'downloading'
+
+    function closeUpdateModal() {
+      if (activeUpdateMode === 'downloading') return;
+      updateModal.hidden = true;
+    }
+
+    if (!updateModal.__pasBound) {
+      updateModal.__pasBound = true;
+      updateModal.addEventListener('click', function (e) {
+        if (e.target === updateModal) closeUpdateModal();
+      });
+      umSecondary.addEventListener('click', function () {
+        hapticTick(12);
+        closeUpdateModal();
+      });
+    }
+
+    function openUpdateModalState(opts) {
+      umKicker.textContent = opts.kicker || 'APP UPDATE';
+      umKicker.classList.toggle('is-alert', Boolean(opts.alert));
+      umTitle.textContent = opts.title || '';
+      umBody.textContent = opts.body || '';
+      umBody.hidden = !opts.body;
+      if (opts.notice) {
+        umNotice.textContent = opts.notice;
+        umNotice.hidden = false;
+      } else {
+        umNotice.hidden = true;
+        umNotice.textContent = '';
+      }
+      umProgWrap.hidden = !opts.showProgress;
+      if (opts.primaryText) {
+        umPrimary.textContent = opts.primaryText;
+        umPrimary.disabled = Boolean(opts.primaryDisabled);
+        umPrimary.hidden = false;
+      } else {
+        umPrimary.hidden = true;
+      }
+      umSecondary.textContent = opts.secondaryText || 'Close';
+      umSecondary.disabled = Boolean(opts.secondaryDisabled);
+      updateModal.hidden = false;
+    }
 
     window.__pasUpdateProgress = function (pct, msg) {
-      if (!updateDrawer || !updateProgWrap || !updateBarFill || !updatePct) return;
-      updateDrawer.hidden = false;
-      updateProgWrap.hidden = false;
+      updateModal.hidden = false;
+      umProgWrap.hidden = false;
       if (pct < 0) {
-        updateBarFill.style.width = '0%';
-        updatePct.textContent = msg || 'Download failed.';
-        if (updateDlBtn) { updateDlBtn.hidden = false; updateDlBtn.disabled = false; updateDlBtn.textContent = 'Retry Download'; }
-        if (checkUpdateLbl) checkUpdateLbl.textContent = 'Retry';
+        activeUpdateMode = 'github';
+        umBarFill.style.width = '0%';
+        umPct.textContent = msg || 'In-app download failed.';
+        openUpdateModalState({
+          kicker: 'MANUAL UPDATE REQUIRED',
+          alert: true,
+          title: 'Install from GitHub',
+          body: 'This update could not be completed inside the app. Please download and install the latest APK directly from GitHub.',
+          notice: msg || 'Download interrupted.',
+          showProgress: false,
+          primaryText: 'Download from GitHub',
+          secondaryText: 'Close'
+        });
+        if (checkUpdateLbl) checkUpdateLbl.textContent = 'Install via GitHub';
         return;
       }
       var safePct = Math.max(0, Math.min(100, Number(pct) || 0));
-      updateBarFill.style.width = safePct + '%';
-      updatePct.textContent = msg || (safePct + '%');
-      if (safePct >= 100 && checkUpdateLbl) {
-        checkUpdateLbl.textContent = 'Installing…';
+      umBarFill.style.width = safePct + '%';
+      umPct.textContent = msg || (safePct + '%');
+      if (safePct >= 100) {
+        activeUpdateMode = 'idle';
+        umSecondary.disabled = false;
+        umSecondary.textContent = 'Done';
+        umPrimary.hidden = true;
+        if (checkUpdateLbl) checkUpdateLbl.textContent = 'Installing…';
       }
     };
 
-    if (updateDlBtn) {
-      updateDlBtn.addEventListener('click', function () {
-        if (!pendingApkUrl) return;
-        hapticTick(18);
-        updateDlBtn.disabled = true;
-        updateDlBtn.textContent = 'Downloading…';
-        updateProgWrap.hidden = false;
-        updateBarFill.style.width = '0%';
-        updatePct.textContent = 'Connecting…';
-
+    umPrimary.onclick = function () {
+      hapticTick(18);
+      if (activeUpdateMode === 'github') {
+        var targetUrl = pendingReleaseUrl || pendingApkUrl || GH_RELEASE_URL;
+        try { window.open(targetUrl, '_blank', 'noopener'); } catch (_) { window.location.href = targetUrl; }
+        closeUpdateModal();
+        return;
+      }
+      if (activeUpdateMode === 'inapp' && pendingApkUrl) {
         if (window.PASBridge && typeof window.PASBridge.downloadAndInstallApk === 'function') {
+          activeUpdateMode = 'downloading';
+          umKicker.textContent = 'DOWNLOADING UPDATE';
+          umTitle.textContent = 'Updating Personal Archive Studio';
+          umBody.textContent = 'Keep this screen open while the latest APK downloads. The Android installer will launch automatically.';
+          umNotice.hidden = true;
+          umProgWrap.hidden = false;
+          umBarFill.style.width = '0%';
+          umPct.textContent = 'Connecting…';
+          umPrimary.disabled = true;
+          umPrimary.textContent = 'Downloading…';
+          umSecondary.disabled = true;
           window.PASBridge.downloadAndInstallApk(pendingApkUrl);
           return;
         }
-        // Fallback for mobile web browsers or older APKs without native downloader
-        window.location.href = pendingApkUrl;
-        updatePct.textContent = 'Download started in browser.';
-        setTimeout(function () {
-          updateDlBtn.disabled = false;
-          updateDlBtn.textContent = 'Download & Install';
-        }, 2500);
-      });
-    }
+        activeUpdateMode = 'github';
+        openUpdateModalState({
+          kicker: 'MANUAL UPDATE REQUIRED',
+          alert: true,
+          title: 'Install from GitHub',
+          body: 'This version of the app does not support in-app installation. Please download the latest APK directly from GitHub.',
+          showProgress: false,
+          primaryText: 'Download from GitHub',
+          secondaryText: 'Close'
+        });
+      }
+    };
 
     if (checkUpdateBtn && checkUpdateLbl) {
       var initialVer = getInstalledAppVersion();
@@ -1978,26 +2099,74 @@
         hapticTick(14);
         var currentVer = getInstalledAppVersion();
         checkUpdateLbl.textContent = 'Checking…';
+        activeUpdateMode = 'idle';
+        openUpdateModalState({
+          kicker: 'APP UPDATE',
+          title: 'Checking for updates…',
+          body: 'Current installed version: v' + currentVer,
+          showProgress: false,
+          secondaryText: 'Cancel'
+        });
+
         try {
           var res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
           var data = await res.json();
-          if (data && data.version && data.version !== currentVer) {
-            pendingApkUrl = data.apkUrl || data.releaseUrl || GH_RELEASE_URL;
-            checkUpdateLbl.textContent = 'v' + data.version + ' available';
-            if (updateDrawer && updateMsg && updateDlBtn) {
-              updateDrawer.hidden = false;
-              updateMsg.textContent = 'New version v' + data.version + ' is available (current: v' + currentVer + ').';
-              updateDlBtn.hidden = false;
-              updateDlBtn.disabled = false;
-              updateDlBtn.textContent = 'Download & Install';
-              if (updateProgWrap) updateProgWrap.hidden = true;
+          var remoteVer = data && data.version ? String(data.version).trim() : '';
+          pendingApkUrl = (data && data.apkUrl) || GH_RELEASE_URL;
+          pendingReleaseUrl = (data && data.releaseUrl) || pendingApkUrl || GH_RELEASE_URL;
+
+          if (remoteVer && compareSemver(remoteVer, currentVer) > 0) {
+            var hasNativeUpdater = Boolean(window.PASBridge && typeof window.PASBridge.downloadAndInstallApk === 'function');
+            var minInApp = (data && data.minInAppVersion) ? String(data.minInAppVersion) : '1.1.2';
+            var mustUseGitHub = Boolean(data && data.requiresManualInstall) || !hasNativeUpdater || compareSemver(currentVer, minInApp) < 0;
+
+            checkUpdateLbl.textContent = 'v' + remoteVer + ' available';
+            if (mustUseGitHub) {
+              activeUpdateMode = 'github';
+              openUpdateModalState({
+                kicker: 'MANUAL UPDATE REQUIRED',
+                alert: true,
+                title: 'Update v' + remoteVer + ' available',
+                body: 'This update cannot be installed automatically inside the app. Please download and install the new APK directly from GitHub.',
+                notice: (data && data.notes) ? String(data.notes) : ('Current version: v' + currentVer + ' → Latest: v' + remoteVer),
+                showProgress: false,
+                primaryText: 'Install from GitHub',
+                secondaryText: 'Later'
+              });
+            } else {
+              activeUpdateMode = 'inapp';
+              openUpdateModalState({
+                kicker: 'UPDATE AVAILABLE',
+                title: 'Version v' + remoteVer + ' is ready',
+                body: 'Update now to install the latest release directly inside the app (current: v' + currentVer + ').',
+                notice: (data && data.notes) ? String(data.notes) : '',
+                showProgress: false,
+                primaryText: 'Update Now',
+                secondaryText: 'Later'
+              });
             }
           } else {
+            activeUpdateMode = 'idle';
             checkUpdateLbl.textContent = 'Up to date · v' + currentVer;
-            if (updateDrawer) updateDrawer.hidden = true;
+            openUpdateModalState({
+              kicker: 'UP TO DATE',
+              title: 'No updates available',
+              body: 'You are already running the latest version of Personal Archive Studio (v' + currentVer + ').',
+              showProgress: false,
+              secondaryText: 'Done'
+            });
           }
         } catch (_) {
+          activeUpdateMode = 'idle';
           checkUpdateLbl.textContent = 'Check failed';
+          openUpdateModalState({
+            kicker: 'UPDATE CHECK FAILED',
+            alert: true,
+            title: 'Could not check for updates',
+            body: 'Please verify your internet connection and try again.',
+            showProgress: false,
+            secondaryText: 'Close'
+          });
         }
       });
     }
